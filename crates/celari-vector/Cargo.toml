@@ -1,0 +1,17 @@
+[package]
+name = "celari-vector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Bezier geometry, stroke smoothing, boolean ops, Merge Drawing, and spatial indexing for Celari"
+
+[dependencies]
+celari-model.workspace = true
+kurbo.workspace = true
+peniko.workspace = true
+rstar.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "celari-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "2D scene translation to Vello GPU/CPU rendering commands for Celari"
+
+[dependencies]
+celari-model.workspace = true
+image.workspace = true
+kurbo.workspace = true
+peniko.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+vello.workspace = true
+vello_cpu.workspace = true
+wgpu.workspace = true

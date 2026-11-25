@@ -1,0 +1,25 @@
+[package]
+name = "celari-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Desktop application binary for Celari 2D vector animation studio"
+
+[dependencies]
+celari-audio.workspace = true
+celari-export.workspace = true
+celari-model.workspace = true
+celari-render.workspace = true
+celari-timeline.workspace = true
+celari-vector.workspace = true
+eframe.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui_dock.workspace = true
+kurbo.workspace = true
+peniko.workspace = true
+rfd.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+wgpu.workspace = true

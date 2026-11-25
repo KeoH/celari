@@ -1,0 +1,18 @@
+[package]
+name = "celari-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Data structures, .clr project serialization, timeline invariants, and Undo/Redo command history for Celari"
+
+[dependencies]
+kurbo.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

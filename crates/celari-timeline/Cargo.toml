@@ -1,0 +1,12 @@
+[package]
+name = "celari-timeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stateless frame evaluation, nested symbol playback, and tween interpolation for Celari"
+
+[dependencies]
+celari-model.workspace = true
+kurbo.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

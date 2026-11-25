@@ -1,0 +1,62 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/celari-model",
+    "crates/celari-vector",
+    "crates/celari-timeline",
+    "crates/celari-audio",
+    "crates/celari-render",
+    "crates/celari-export",
+    "crates/celari-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Internal crates
+celari-model = { path = "crates/celari-model" }
+celari-vector = { path = "crates/celari-vector" }
+celari-timeline = { path = "crates/celari-timeline" }
+celari-audio = { path = "crates/celari-audio" }
+celari-render = { path = "crates/celari-render" }
+celari-export = { path = "crates/celari-export" }
+
+# UI & GPU
+eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "system_fonts", "wayland", "wgpu", "x11"] }
+egui = "0.37"
+egui-wgpu = "0.37"
+egui_dock = "0.22"
+wgpu = "30.0"
+
+# 2D Vector & Rendering
+vello = "0.12"
+vello_cpu = "0.4"
+kurbo = "0.13"
+peniko = "0.6"
+
+# Audio
+cpal = "0.18"
+symphonia = { version = "0.6", features = ["wav", "mp3", "ogg", "vorbis", "flac", "pcm"] }
+rtrb = "0.4"
+rubato = "5.1"
+
+# Export, Packaging & Spatial Indexing
+hound = "3.5"
+png = "0.18"
+zip = { version = "9.8", default-features = false, features = ["deflate"] }
+rstar = "0.14"
+rayon = "1.12"
+image = "0.25"
+rfd = "0.18"
+
+# Core Utilities
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+proptest = "1.12"
