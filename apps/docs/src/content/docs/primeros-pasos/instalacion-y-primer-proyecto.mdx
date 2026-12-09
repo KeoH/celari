@@ -1,0 +1,89 @@
+---
+title: Instalación y primer proyecto
+description: Cómo compilar e iniciar Celari Studio desde el monorepo, verificar tu entorno gráfico y crear tu primer archivo .clr.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import Kbd from '../../../components/Kbd.astro';
+
+Celari Studio es una aplicación de escritorio escrita en Rust (`celari-app`) que utiliza renderizado vectorial acelerado por GPU (`vello` + `wgpu`) con respaldo automático en CPU (`vello_cpu`) cuando no hay adaptador gráfico disponible.
+
+## Requisitos del sistema
+
+<Tabs>
+  <TabItem label="Linux">
+    Necesitas la cadena de herramientas de Rust (`rustup` / `cargo`) y las bibliotecas de desarrollo para ventanas, audio y Vulkan:
+
+    ```bash
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends \
+      pkg-config libasound2-dev libxkbcommon-dev libxkbcommon-x11-dev \
+      libwayland-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev \
+      libvulkan-dev
+    ```
+  </TabItem>
+  <TabItem label="macOS">
+    Solo necesitas la cadena estable de Rust (`cargo`) y las herramientas de línea de comandos de Xcode (`xcode-select --install`). Metal y CoreAudio se usan de forma nativa.
+  </TabItem>
+  <TabItem label="Windows">
+    Necesitas la cadena estable de Rust (`x86_64-pc-windows-msvc`) y las herramientas de compilación de C++ de Visual Studio. DirectX 12 / Vulkan y WASAPI se detectan automáticamente.
+  </TabItem>
+</Tabs>
+
+## Arrancar Celari Studio
+
+<Steps>
+1. **Verifica el entorno sin abrir ventana (opcional)**
+
+   Desde la raíz del monorepo puedes ejecutar la prueba rápida headless para comprobar que el evaluador de escena y el renderizador responden correctamente:
+
+   ```bash
+   cargo run -p celari-app -- --smoke-test
+   ```
+
+2. **Inicia la aplicación de escritorio**
+
+   ```bash
+   # Con Cargo
+   cargo run -p celari-app
+   # O usando el Makefile del repositorio
+   make run
+   ```
+
+   Para sesiones de dibujo o animación pesadas, compila en modo optimizado:
+
+   ```bash
+   cargo run --release -p celari-app
+   # O con Makefile:
+   make run-release
+   ```
+
+   En Linux/Ubuntu también puedes instalar el icono y el lanzador `.desktop` en tu menú de aplicaciones ejecutando:
+
+   ```bash
+   make install-desktop
+   ```
+
+3. **Crea y guarda tu primer proyecto**
+
+   Al abrir Celari se crea un proyecto por defecto de **1920 × 1080 px** a **24 FPS** con una capa vacía en el fotograma 1.
+   - Usa **Archivo → Nuevo proyecto** (<Kbd keys={['Ctrl', 'N']} />) en cualquier momento para empezar desde cero.
+   - Usa **Archivo → Guardar** (<Kbd keys={['Ctrl', 'S']} />) para guardar el documento como un archivo autocontenido `.clr`.
+   - Usa **Archivo → Abrir proyecto...** (<Kbd keys={['Ctrl', 'O']} />) para reabrir cualquier proyecto `.clr` con sus símbolos, colores y audios incrustados.
+</Steps>
+
+<Aside type="note" title="¿Quieres automatizar Celari o conectarlo con agentes de IA?">
+  Si solo necesitas el motor headless y el servidor MCP sin compilar la interfaz gráfica, ejecuta `cargo build --release -p celari-cli`. Consulta la [Referencia de CLI Headless y Servidor MCP](/referencia/cli-headless-y-mcp/) para ver la configuración paso a paso.
+</Aside>
+
+## Configurar el Escenario
+
+En el panel derecho (**Propiedades**), la tarjeta **ESCENARIO** siempre está disponible al final de la columna para ajustar los parámetros globales del documento:
+
+- **Dimensiones (`W` y `H`)**: ajusta el ancho (`64` a `7680` px) y alto (`64` a `4320` px) arrastrando o haciendo doble clic sobre los valores numéricos.
+- **Velocidad de fotogramas (`FPS`)**: elige entre los preajustes `12`, `23.98` (`24000/1001` exacto), `24`, `30` o `60` FPS.
+- **Color de fondo (`Fondo`)**: haz clic en la muestra de color para cambiar el color base del lienzo (también visible en formato hexadecimal junto a la muestra).
+
+<Aside type="tip">
+  El título de la barra superior muestra un asterisco (`*`) junto al nombre del proyecto siempre que haya cambios sin guardar en el historial de comandos. Usa <Kbd keys={['Ctrl', 'Z']} /> y <Kbd keys={['Ctrl', 'Y']} /> para deshacer o rehacer sin límite.
+</Aside>

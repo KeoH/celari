@@ -1,0 +1,80 @@
+---
+title: Símbolos, Biblioteca y paletas vinculadas
+description: Convierte dibujos en Símbolos reutilizables con F8, gestiona su reproducción, importa imágenes y usa Swatches vinculados para recolorar toda tu escena.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import biblioteca from '../../../assets/screenshots/09-biblioteca-simbolos-swatches.png';
+
+La pestaña **Biblioteca** del Inspector derecho centraliza los recursos reutilizables del proyecto: **paletas de colores vinculadas**, **símbolos**, **pistas de audio** e **imágenes rasterizadas**.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/simbolos-biblioteca-y-paletas-vinculadas.mp4"
+  poster="/videos/simbolos-biblioteca-y-paletas-vinculadas-poster.jpg"
+  title="Instancias de Símbolo (F8) y recoloración global con Swatches"
+  duration="0:08"
+  caption="Tres instancias reutilizando el mismo símbolo mientras la edición de un swatch vinculado cambia el color de todas a la vez."
+/>
+
+<Screenshot
+  src={biblioteca}
+  alt="Panel Biblioteca mostrando Paleta Vinculada (Swatches), Símbolos y Audio"
+  caption="Pestaña Biblioteca en el Inspector derecho con swatches vinculados, un símbolo Graphic listado y una pista WAV importada."
+/>
+
+## Paleta Vinculada (Swatches)
+
+A diferencia de un color literal (`#RRGGBB`), un **Swatch vinculado** mantiene una referencia viva entre los objetos del escenario y la paleta de la Biblioteca.
+
+<Steps>
+1. **Crea un nuevo Swatch**
+
+   En la sección **PALETA VINCULADA (SWATCHES)** de la **Biblioteca**, elige un color con el selector inferior, escribe un nombre descriptivo (por ejemplo `Turquesa Celari`) y pulsa **+**.
+
+2. **Aplica el Swatch a tu herramienta o selección**
+
+   - Desde la **Biblioteca**: pulsa **Trazo** o **Relleno** en la fila de cualquier swatch para asignarlo a la herramienta activa.
+   - Desde **Propiedades**: al editar el color de una forma seleccionada o de una herramienta, abre el desplegable junto al hex y elige cualquiera de los swatches marcados con `🔗`.
+
+3. **Recolora toda la escena de golpe**
+
+   Cuando quieras cambiar la camisa de un personaje o la paleta nocturna de un fondo, edita el color del swatch directamente desde la **Biblioteca**: todas las formas vinculadas a ese swatch en todos los fotogramas se actualizarán al instante (y puedes deshacer el cambio con <Kbd keys={['Ctrl', 'Z']} />).
+</Steps>
+
+## Símbolos (`F8`) e Instancias
+
+Un **Símbolo** encapsula uno o varios elementos vectoriales en una pieza maestra de la Biblioteca para poder instanciarla múltiples veces y animarla de forma limpia.
+
+<Steps>
+1. **Convierte una selección en Símbolo**
+
+   Selecciona uno o varios objetos en el escenario y pulsa <Kbd keys={['F8']} /> (o el botón **F8 Símbolo** en **Propiedades**).
+
+2. **Elige nombre y tipo**
+
+   En la ventana modal **Convertir en Símbolo (F8)** escribe el nombre y selecciona el tipo:
+   - **Graphic**: símbolo pensado para sincronizarse con la línea de tiempo principal.
+   - **MovieClip**: símbolo pensado para ciclos independientes y reutilizables.
+
+   Pulsa **Crear Símbolo**: los objetos originales se reemplazan por una **Instancia de Símbolo** en el fotograma actual y la definición queda guardada bajo **SÍMBOLOS** en la Biblioteca.
+
+3. **Coloca nuevas instancias y controla su reproducción**
+
+   En la pestaña **Biblioteca**, pulsa **Instanciar** junto a cualquier símbolo para añadir otra copia centrada en el escenario. Al seleccionar una instancia en **Propiedades**, la sección **Instancia de Símbolo** te permite elegir:
+   - **Loop**: reproduce en bucle continuo.
+   - **1x**: reproduce una sola vez desde `Inicio`.
+   - **Fijo**: congela la instancia en el `Fotograma` exacto que indiques (ideal para bocas de *lip-sync* o poses de manos).
+</Steps>
+
+## Imágenes / Bitmaps
+
+En la sección **IMÁGENES / BITMAPS** de la Biblioteca puedes importar imágenes rasterizadas para colocarlas como fondo o textura usando el botón **Colocar** en el fotograma activo.
+
+<Aside type="note">
+  Aunque la etiqueta del botón en esta versión dice *Importar Imagen (PNG/JPG)...*, el decodificador actual acepta imágenes sin comprimir en formato **BMP (24 o 32 bits)** y **PPM (`P6` de 8 bits)**.
+</Aside>

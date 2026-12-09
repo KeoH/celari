@@ -7,8 +7,9 @@
 use std::collections::HashMap;
 
 use celari_model::CommandHistory;
+use celari_model::elements::{DisplayElement, PathElement};
 use celari_model::eval_types::OnionSkinConfig;
-use celari_model::ids::BitmapAssetId;
+use celari_model::ids::{BitmapAssetId, SymbolId};
 use celari_model::project::Project;
 use celari_render::{CpuRenderer, GpuRenderer, StageRenderOptions, unpremultiply_rgba8};
 use celari_timeline::{evaluate_onion_skin, evaluate_scene};
@@ -18,8 +19,37 @@ use kurbo::Point;
 use peniko::ImageData;
 
 use crate::coords::StageViewportTransform;
+use crate::shortcuts::ToolKind;
 use crate::theme::ThemeTokens;
 use crate::tools::{ToolController, flatten_bezpath_for_preview};
+
+/// Context-menu action triggered by right-clicking on the Stage canvas.
+#[derive(Debug, Clone)]
+pub enum StageContextAction {
+    ConvertToSymbol,
+    DuplicateSelection,
+    BreakApartSymbol,
+    DeleteSelection,
+    FillSelectionWithCurrentColor,
+    ClearSelectionFill,
+    CloseSelectedPaths,
+    BringToFront,
+    SendToBack,
+    SelectTool(ToolKind),
+    InstantiateSymbolAt { symbol_id: SymbolId, world_pos: Point },
+    InsertKeyframe,
+    InsertBlankKeyframe,
+    ToggleOnionSkin,
+    OpenDocumentSettings,
+}
+
+/// Output of `StageViewport::show`.
+#[derive(Debug, Default)]
+pub struct StageShowResult {
+    pub modified: bool,
+    pub context_action: Option<StageContextAction>,
+    pub dropped_library_at: Option<Point>,
+}
 
 enum ViewportBackend {
     Gpu {
@@ -42,6 +72,8 @@ enum ViewportBackend {
 pub struct StageViewport {
     pub coords: StageViewportTransform,
     pub has_fitted_initially: bool,
+    pub clip_to_stage: bool,
+    context_menu_world_pt: Point,
     backend: ViewportBackend,
 }
 
@@ -70,6 +102,11 @@ impl StageViewport {
                     return Self {
                         coords,
                         has_fitted_initially: false,
+                        clip_to_stage: false,
+                        context_menu_world_pt: Point::new(
+                            f64::from(stage_width) * 0.5,
+                            f64::from(stage_height) * 0.5,
+                        ),
                         backend: ViewportBackend::Gpu {
                             renderer,
                             device: rs.device.clone(),
@@ -92,6 +129,11 @@ impl StageViewport {
         Self {
             coords,
             has_fitted_initially: false,
+            clip_to_stage: false,
+            context_menu_world_pt: Point::new(
+                f64::from(stage_width) * 0.5,
+                f64::from(stage_height) * 0.5,
+            ),
             backend: ViewportBackend::Cpu {
                 renderer: cpu,
                 tex_handle: None,
@@ -119,8 +161,11 @@ impl StageViewport {
         onion_skin: &OnionSkinConfig,
         space_pan_held: bool,
         is_playing: bool,
-    ) -> bool {
+        library_drag_active: bool,
+    ) -> StageShowResult {
         let mut modified = false;
+        let mut context_action: Option<StageContextAction> = None;
+        let mut dropped_library_at: Option<Point> = None;
         let avail_rect = ui.available_rect_before_wrap();
         let response = ui.allocate_rect(avail_rect, Sense::click_and_drag());
         let rect = response.rect;
@@ -166,6 +211,13 @@ impl StageViewport {
 
         if panning && response.dragged() {
             self.coords.pan_by_screen_delta(response.drag_delta());
+        } else if library_drag_active {
+            if let Some(pos) = ui.input(|i| i.pointer.latest_pos())
+                && rect.contains(pos)
+                && ui.input(|i| i.pointer.primary_released() || !i.pointer.primary_down())
+            {
+                dropped_library_at = Some(self.coords.screen_to_stage(pos));
+            }
         } else if !is_playing && !panning {
             let shift = ui.input(|i| i.modifiers.shift);
             let now_secs = ui.input(|i| i.time);
@@ -179,7 +231,7 @@ impl StageViewport {
                     && rect.contains(pos)
                 {
                     let world_pt = self.coords.screen_to_stage(pos);
-                    tools.on_pointer_down(
+                    modified |= tools.on_pointer_down(
                         world_pt,
                         shift,
                         tol,
@@ -231,7 +283,214 @@ impl StageViewport {
                 let world_pt = self.coords.screen_to_stage(pos);
                 tools.on_hover(world_pt, tol, project, scene_idx, active_layer_idx, current_frame);
             }
+
+            // Right-click selects the hovered element if it is not already part of the selection,
+            // and records the world position for the context menu.
+            if ui.input(|i| i.pointer.secondary_pressed())
+                && let Some(pos) = hovered_pos
+                && rect.contains(pos)
+            {
+                let world_pt = self.coords.screen_to_stage(pos);
+                self.context_menu_world_pt = world_pt;
+                if let Some(hit_id) =
+                    tools.hit_test_at(world_pt, tol, project, scene_idx, active_layer_idx, current_frame)
+                {
+                    if !tools.selected_ids.contains(&hit_id) {
+                        tools.select_only(hit_id);
+                    }
+                } else {
+                    tools.clear_selection();
+                }
+            }
         }
+
+        // Context-aware right-click menu on the Stage canvas.
+        let ctx_world_pt = self.context_menu_world_pt;
+        response.context_menu(|ui| {
+            ui.set_min_width(210.0);
+            let active_els = project
+                .scenes
+                .get(scene_idx)
+                .and_then(|s| s.timeline.layers.get(active_layer_idx))
+                .and_then(|l| l.keyframe_at(current_frame))
+                .and_then(|(_, kf)| kf.content.as_vector());
+
+            let has_selection = !tools.selected_ids.is_empty();
+            if has_selection {
+                let mut has_vector = false;
+                let mut has_open_vector = false;
+                let mut has_symbol = false;
+                if let Some(els) = active_els {
+                    for el in els {
+                        if !tools.selected_ids.contains(&el.id()) {
+                            continue;
+                        }
+                        match el {
+                            DisplayElement::VectorObject(g) => {
+                                has_vector = true;
+                                if g.shapes.iter().any(|s| {
+                                    s.path.elements.len() >= 3
+                                        && !s
+                                            .path
+                                            .elements
+                                            .iter()
+                                            .any(|e| matches!(e, PathElement::ClosePath))
+                                }) {
+                                    has_open_vector = true;
+                                }
+                            }
+                            DisplayElement::SymbolInstance(_) => {
+                                has_symbol = true;
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+
+                if ui
+                    .add(egui::Button::new("Convertir en Símbolo...").shortcut_text("F8"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::ConvertToSymbol);
+                    ui.close();
+                }
+                if ui
+                    .add(egui::Button::new("Duplicar").shortcut_text("Ctrl+D"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::DuplicateSelection);
+                    ui.close();
+                }
+                if has_symbol
+                    && ui
+                        .add(egui::Button::new("Romper símbolo").shortcut_text("Ctrl+B"))
+                        .clicked()
+                {
+                    context_action = Some(StageContextAction::BreakApartSymbol);
+                    ui.close();
+                }
+
+                if has_vector {
+                    ui.separator();
+                    if ui.button("Rellenar con color actual").clicked() {
+                        context_action = Some(StageContextAction::FillSelectionWithCurrentColor);
+                        ui.close();
+                    }
+                    if ui.button("Quitar relleno").clicked() {
+                        context_action = Some(StageContextAction::ClearSelectionFill);
+                        ui.close();
+                    }
+                    if has_open_vector && ui.button("Cerrar forma").clicked() {
+                        context_action = Some(StageContextAction::CloseSelectedPaths);
+                        ui.close();
+                    }
+                }
+
+                ui.separator();
+                ui.menu_button("Ordenar", |ui| {
+                    if ui.button("Traer al frente").clicked() {
+                        context_action = Some(StageContextAction::BringToFront);
+                        ui.close();
+                    }
+                    if ui.button("Enviar al fondo").clicked() {
+                        context_action = Some(StageContextAction::SendToBack);
+                        ui.close();
+                    }
+                });
+                if ui
+                    .add(egui::Button::new("Transformación Libre").shortcut_text("Q"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::SelectTool(ToolKind::FreeTransform));
+                    ui.close();
+                }
+                if has_vector
+                    && ui
+                        .add(egui::Button::new("Editar nodos Bézier").shortcut_text("A"))
+                        .clicked()
+                {
+                    context_action = Some(StageContextAction::SelectTool(ToolKind::Subselection));
+                    ui.close();
+                }
+
+                ui.separator();
+                if ui
+                    .add(egui::Button::new("Eliminar").shortcut_text("Supr"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::DeleteSelection);
+                    ui.close();
+                }
+            } else {
+                // Empty canvas context menu
+                let mut syms: Vec<(SymbolId, String)> = project
+                    .library
+                    .symbols
+                    .values()
+                    .map(|s| (s.id, s.name.clone()))
+                    .collect();
+                syms.sort_by(|a, b| a.1.cmp(&b.1));
+                if !syms.is_empty() {
+                    ui.menu_button("Instanciar símbolo aquí", |ui| {
+                        for (sym_id, name) in syms {
+                            if ui.button(&name).clicked() {
+                                context_action = Some(StageContextAction::InstantiateSymbolAt {
+                                    symbol_id: sym_id,
+                                    world_pos: ctx_world_pt,
+                                });
+                                ui.close();
+                            }
+                        }
+                    });
+                    ui.separator();
+                }
+
+                if active_els.is_some_and(|els| !els.is_empty())
+                    && ui.button("Seleccionar todo").clicked()
+                {
+                    tools.select_all(project, scene_idx, active_layer_idx, current_frame);
+                    ui.close();
+                }
+                if ui
+                    .add(egui::Button::new("Insertar fotograma clave").shortcut_text("F6"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::InsertKeyframe);
+                    ui.close();
+                }
+                if ui
+                    .add(egui::Button::new("Insertar fotograma clave vacío").shortcut_text("F7"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::InsertBlankKeyframe);
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button("Ajustar escenario").clicked() {
+                    self.coords.fit_stage(28.0);
+                    ui.close();
+                }
+                if ui.button("Zoom al 100%").clicked() {
+                    self.coords.reset_100();
+                    ui.close();
+                }
+                if ui
+                    .add(egui::Button::new("Alternar Papel Cebolla").shortcut_text("Alt+O"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::ToggleOnionSkin);
+                    ui.close();
+                }
+                ui.separator();
+                if ui
+                    .add(egui::Button::new("Propiedades del documento...").shortcut_text("Ctrl+J"))
+                    .clicked()
+                {
+                    context_action = Some(StageContextAction::OpenDocumentSettings);
+                    ui.close();
+                }
+            }
+        });
 
         // Render EvaluatedScene + OnionSkinGhosts into GPU or CPU viewport texture.
         let tex_id = self.render_scene_texture(
@@ -247,6 +506,11 @@ impl StageViewport {
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, CornerRadius::ZERO, tokens.bg_canvas);
 
+        let stage_rect = self.coords.stage_bounds_screen_rect();
+        if project.settings.background_color.a < 255 {
+            paint_transparency_checkerboard(&painter, stage_rect.intersect(rect));
+        }
+
         if let Some(tid) = tex_id {
             painter.image(
                 tid,
@@ -257,7 +521,6 @@ impl StageViewport {
         }
 
         // Crisp 1px stage bounds & tool overlays drawn in logical screen space.
-        let stage_rect = self.coords.stage_bounds_screen_rect();
         painter.rect_stroke(
             stage_rect,
             CornerRadius::ZERO,
@@ -267,7 +530,31 @@ impl StageViewport {
 
         self.paint_tool_overlays(&painter, tokens, tools, project, scene_idx, active_layer_idx, current_frame);
 
-        modified
+        if library_drag_active
+            && let Some(pos) = ui.input(|i| i.pointer.latest_pos())
+            && rect.contains(pos)
+        {
+            painter.rect_stroke(
+                rect.shrink(1.0),
+                CornerRadius::ZERO,
+                Stroke::new(2.0, tokens.accent),
+                StrokeKind::Inside,
+            );
+            painter.line_segment(
+                [pos2(pos.x - 10.0, pos.y), pos2(pos.x + 10.0, pos.y)],
+                Stroke::new(1.5, tokens.accent),
+            );
+            painter.line_segment(
+                [pos2(pos.x, pos.y - 10.0), pos2(pos.x, pos.y + 10.0)],
+                Stroke::new(1.5, tokens.accent),
+            );
+        }
+
+        StageShowResult {
+            modified,
+            context_action,
+            dropped_library_at,
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -302,7 +589,14 @@ impl StageViewport {
         let mut options = StageRenderOptions::editor_default();
         options.target_width = Some(phys_w);
         options.target_height = Some(phys_h);
-        options.pasteboard_color = Some(tokens.pasteboard_rgba8());
+        options.clip_to_stage = self.clip_to_stage;
+        if project.settings.background_color.a < 255 {
+            options.pasteboard_color = None;
+            options.draw_stage_background = project.settings.background_color.a > 0;
+        } else {
+            options.pasteboard_color = Some(tokens.pasteboard_rgba8());
+            options.draw_stage_background = true;
+        }
         options.stage_border = None;
 
         let onion_slice = (!ghosts.is_empty()).then_some(ghosts.as_slice());
@@ -482,6 +776,15 @@ impl StageViewport {
                     accent,
                 ),
             ));
+            if let Some(snap_pt) = overlay.live_pencil_close_snap {
+                let sp = self.coords.stage_to_screen(snap_pt);
+                painter.circle_filled(
+                    sp,
+                    6.5,
+                    Color32::from_rgba_unmultiplied(accent.r(), accent.g(), accent.b(), 64),
+                );
+                painter.circle_stroke(sp, 6.5, Stroke::new(1.8, accent));
+            }
         }
 
         // Live Brush or Primitive path preview.
@@ -538,4 +841,34 @@ fn create_viewport_wgpu_texture(
     });
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
     (texture, view)
+}
+
+/// Paints a classic subtle checkerboard inside `stage_rect` to visualize transparent stage backgrounds.
+fn paint_transparency_checkerboard(painter: &egui::Painter, stage_rect: Rect) {
+    if !stage_rect.is_positive() {
+        return;
+    }
+    let tile = 12.0f32;
+    let light = Color32::from_rgb(0xD4, 0xD7, 0xDD);
+    let dark = Color32::from_rgb(0xA8, 0xAE, 0xB8);
+    painter.rect_filled(stage_rect, CornerRadius::ZERO, light);
+
+    let cols = (stage_rect.width() / tile).ceil().min(200.0) as i32;
+    let rows = (stage_rect.height() / tile).ceil().min(200.0) as i32;
+    for r in 0..rows {
+        let y0 = stage_rect.min.y + r as f32 * tile;
+        let y1 = (y0 + tile).min(stage_rect.max.y);
+        for c in 0..cols {
+            if (r + c) % 2 == 0 {
+                continue;
+            }
+            let x0 = stage_rect.min.x + c as f32 * tile;
+            let x1 = (x0 + tile).min(stage_rect.max.x);
+            painter.rect_filled(
+                Rect::from_min_max(pos2(x0, y0), pos2(x1, y1)),
+                CornerRadius::ZERO,
+                dark,
+            );
+        }
+    }
 }

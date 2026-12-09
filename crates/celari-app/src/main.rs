@@ -1,27 +1,13 @@
 //! Celari App: desktop GUI entry point, `tracing_subscriber` logging,
 //! panic recovery `.clr` snapshot hook, and headless `--smoke-test` check.
 
-mod app;
-mod coords;
-mod export_dialog;
-mod inspector;
-mod shortcuts;
-mod stage;
-mod theme;
-mod timeline_ui;
-mod tools;
-
-#[cfg(test)]
-mod tests;
-
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use celari_app::app::{CelariApp, RecoverySlot};
 use celari_model::write_recovery_snapshot;
 use celari_render::{CpuRenderer, StageRenderOptions};
 use celari_timeline::evaluate_scene;
-
-use crate::app::{CelariApp, RecoverySlot};
 
 fn main() -> eframe::Result<()> {
     init_logging();
@@ -38,6 +24,9 @@ fn main() -> eframe::Result<()> {
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Celari Studio")
+            .with_app_id("celari")
+            .with_icon(Arc::new(celari_app::icons::app_icon_data()))
+            .with_decorations(false)
             .with_inner_size([1440.0, 900.0])
             .with_min_inner_size([960.0, 620.0]),
         renderer: eframe::Renderer::Wgpu,
@@ -46,7 +35,7 @@ fn main() -> eframe::Result<()> {
 
     let slot_for_app = Arc::clone(&recovery_slot);
     eframe::run_native(
-        "Celari",
+        "celari",
         native_options,
         Box::new(move |cc| Ok(Box::new(CelariApp::new(cc, Some(slot_for_app))))),
     )

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Exportar tu animación</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .cta-pill {
+        padding: 5px 12px;
+        border-radius: 6px;
+        background: #e5904d;
+        color: #13151a;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .pipeline {
+        display: grid;
+        grid-template-columns: 1fr 140px 1fr;
+        gap: 14px;
+        align-items: center;
+      }
+      .box {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .box-title {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #9ca3b2;
+      }
+      .scale-row {
+        display: flex;
+        gap: 8px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .scale-chip {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        border-radius: 6px;
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #9ca3b2;
+      }
+      .progress-track {
+        width: 100%;
+        height: 16px;
+        border-radius: 999px;
+        background: #13151a;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .progress-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #e5904d 0%, #34b38a 100%);
+      }
+      .outputs-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .out-card {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .out-fmt {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 18px;
+        font-weight: 700;
+        color: #e5904d;
+      }
+      .out-desc {
+        font-size: 14px;
+        line-height: 1.45;
+        color: #d4d8e2;
+      }
+      .out-meta {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: #9ca3b2;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <h1><span class="cta-pill">Exportar</span> Renderizado en segundo plano: PNG + WAV, MP4 y WebM</h1>
+          <span id="res-readout" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #e5904d;">1920 × 1080 (1x)</span>
+        </header>
+
+        <div class="pipeline">
+          <div class="box">
+            <span class="box-title">ESCALA VECTORIAL</span>
+            <div class="scale-row">
+              <span id="sc-1x" class="scale-chip">1x Nativa</span>
+              <span id="sc-2x" class="scale-chip">2x HiDPI</span>
+              <span id="sc-4x" class="scale-chip">4x Ultra</span>
+            </div>
+          </div>
+
+          <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 24px; color: #e5904d;">
+            →
+          </div>
+
+          <div class="box">
+            <span id="phase-msg" class="box-title">PREPARANDO EXPORTACIÓN...</span>
+            <div class="progress-track">
+              <div id="prog-bar" class="progress-fill"></div>
+            </div>
+            <span id="pct-label" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #34b38a;">0%</span>
+          </div>
+        </div>
+
+        <div class="outputs-grid">
+          <article id="card-png" class="out-card">
+            <div>
+              <p class="out-fmt">PNG + WAV</p>
+              <p class="out-desc" style="margin-top: 10px;">
+                Secuencia nativa sin pérdidas con fondo transparente (RGBA recto) y mezcla de audio en 24-bit o 32-bit Float.
+              </p>
+            </div>
+            <div class="out-meta">100% nativo · Sin ffmpeg</div>
+          </article>
+
+          <article id="card-mp4" class="out-card">
+            <div>
+              <p class="out-fmt" style="color: #818cf8;">Video MP4</p>
+              <p class="out-desc" style="margin-top: 10px;">
+                Códec H.264 con control de calidad CRF (10–35) ideal para compartir en cualquier dispositivo.
+              </p>
+            </div>
+            <div class="out-meta">Requiere ffmpeg en PATH</div>
+          </article>
+
+          <article id="card-webm" class="out-card">
+            <div>
+              <p class="out-fmt" style="color: #4db6ac;">Video WebM</p>
+              <p class="out-desc" style="margin-top: 10px;">
+                Códec VP9 optimizado para la web, con peso reducido y alta nitidez en trazos vectoriales.
+              </p>
+            </div>
+            <div class="out-meta">Requiere ffmpeg en PATH</div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const resReadout = document.getElementById("res-readout");
+      const phaseMsg = document.getElementById("phase-msg");
+      const pctLabel = document.getElementById("pct-label");
+      const progState = { pct: 0 };
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Resaltar escalas 1x -> 2x -> 4x
+      tl.fromTo("#sc-1x", { borderColor: "rgba(255,255,255,0.08)" }, { borderColor: "#e5904d", color: "#e7e9ee", duration: 0.2 }, 0.2);
+      tl.to("#sc-1x", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2", duration: 0.2 }, 1.2);
+      tl.to("#sc-2x", { borderColor: "#e5904d", color: "#e7e9ee", duration: 0.2 }, 1.2);
+      tl.call(() => { resReadout.textContent = "3840 × 2160 (2x HiDPI)"; }, null, 1.2);
+      tl.to("#sc-2x", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2", duration: 0.2 }, 2.4);
+      tl.to("#sc-4x", { borderColor: "#e5904d", color: "#e7e9ee", duration: 0.2 }, 2.4);
+      tl.call(() => { resReadout.textContent = "7680 × 4320 (4x Ultra)"; }, null, 2.4);
+
+      // Barra de progreso de renderizado
+      tl.call(() => { phaseMsg.textContent = "MEZCLANDO AUDIO..."; }, null, 0.4);
+      tl.call(() => { phaseMsg.textContent = "RENDERIZANDO FOTOGRAMAS..."; }, null, 1.5);
+      tl.call(() => { phaseMsg.textContent = "CODIFICANDO SALIDA..."; }, null, 3.2);
+      tl.call(() => { phaseMsg.textContent = "EXPORTACIÓN COMPLETADA"; }, null, 4.7);
+
+      tl.to("#prog-bar", { width: "100%", duration: 4.3, ease: "power2.inOut" }, 0.4);
+      tl.to(progState, {
+        pct: 100,
+        duration: 4.3,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          pctLabel.textContent = `${Math.round(progState.pct)}%`;
+        },
+      }, 0.4);
+
+      // Destacar tarjetas de salida
+      tl.fromTo("#card-png", { opacity: 0.35, y: 12 }, { opacity: 1, y: 0, borderColor: "#e5904d", duration: 0.45 }, 4.8);
+      tl.fromTo("#card-mp4", { opacity: 0.35, y: 12 }, { opacity: 1, y: 0, borderColor: "#818cf8", duration: 0.45 }, 5.4);
+      tl.fromTo("#card-webm", { opacity: 0.35, y: 12 }, { opacity: 1, y: 0, borderColor: "#4db6ac", duration: 0.45 }, 6.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

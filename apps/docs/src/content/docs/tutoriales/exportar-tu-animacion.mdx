@@ -1,0 +1,68 @@
+---
+title: Exportar tu animación
+description: Cómo exportar tu escena como imagen PNG individual, secuencia PNG + audio WAV o video MP4 / WebM en segundo plano sin bloquear el editor.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import exportarModal from '../../../assets/screenshots/11-exportar-proyecto.png';
+
+Cuando tu animación esté lista, abre **Archivo → Exportar...** o haz clic en el botón **Exportar** en la barra superior para abrir el diálogo **Exportar Proyecto**. El renderizado se ejecuta en un hilo en segundo plano con barra de progreso y botón para cancelar en cualquier momento.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/exportar-tu-animacion.mp4"
+  poster="/videos/exportar-tu-animacion-poster.jpg"
+  title="Flujo de exportación en segundo plano: escalas 1x/2x/4x y formatos"
+  duration="0:08"
+  caption="Resumen visual del escalado vectorial sin pérdidas y las tres salidas de Celari Studio: PNG + WAV, MP4 (H.264) y WebM (VP9)."
+/>
+
+<Screenshot
+  src={exportarModal}
+  alt="Ventana modal Exportar Proyecto con opciones de formato, resolución, audio y destino"
+  caption="Diálogo Exportar Proyecto mostrando los tres formatos de salida, multiplicadores de resolución y opciones de audio WAV."
+/>
+
+## Formatos de salida disponibles
+
+| Formato | Qué genera | Opciones específicas |
+| :--- | :--- | :--- |
+| **Imagen PNG** | Un único archivo `.png` del fotograma seleccionado (ideal para miniaturas, *sprites* o fotogramas clave). | Selector de **Fotograma** (por defecto el fotograma actual) y **Fondo transparente (PNG RGBA recto)** activado por defecto. |
+| **Secuencia PNG + WAV** | Un archivo `.png` por cada fotograma en la carpeta elegida + mezcla maestra `.wav` si hay audio. | **Fondo transparente (PNG RGBA recto)** activado por defecto, **Audio WAV** (`24-bit PCM` o `32-bit Float`) y **Prefijo** de archivo. |
+| **Video MP4 (H.264)** | Archivo `.mp4` listo para compartir en redes o reproductores estándar. | Control deslizante **Calidad CRF** (`10` = máxima calidad, `35` = menor tamaño; valor por defecto `18`). |
+| **Video WebM (VP9)** | Archivo `.webm` optimizado para web. | Control deslizante **Calidad CRF** (`10` a `35`). |
+
+<Aside type="caution">
+  Para exportar directamente a **Video MP4 (H.264)** o **Video WebM (VP9)**, Celari utiliza el binario `ffmpeg` de tu sistema. Asegúrate de que `ffmpeg` esté instalado y disponible en tu `PATH`; si no lo tienes, siempre puedes exportar a **Imagen PNG** o **Secuencia PNG + WAV** de forma 100% nativa sin dependencias externas.
+</Aside>
+
+## Pasos para exportar
+
+<Steps>
+1. **Elige el formato y la resolución**
+
+   Selecciona **Imagen PNG**, **Secuencia PNG + WAV**, **Video MP4 (H.264)** o **Video WebM (VP9)**. Luego escoge la escala de renderizado vectorial:
+   - **1x (Nativa)**: resolución exacta configurada en **ESCENARIO** (ej. `1920×1080`).
+   - **2x (HiDPI)**: duplica ancho y alto (ej. `3840×2160` en 4K) con trazos vectoriales perfectamente nítidos.
+   - **4x (Ultra)**: cuadruplica la resolución nativa para másteres de altísima definición.
+
+2. **Define el fotograma o rango (opcional)**
+
+   - En **Imagen PNG**, elige el número de **Fotograma** a exportar (se rellena automáticamente con el fotograma actual del cabezal).
+   - En los formatos de secuencia o video se exportan todos los fotogramas de la escena por defecto; si solo quieres probar un fragmento, marca **Rango personalizado** e indica los valores de **Inicio** y **Fin**.
+
+3. **Selecciona la carpeta o archivo de destino**
+
+   Haz clic en **Elegir...** para seleccionar la carpeta de salida (en secuencia PNG) o el archivo `.png` / `.mp4` / `.webm` de destino.
+
+4. **Inicia la exportación**
+
+   Pulsa **Iniciar Exportación**. Verás avanzar las fases (*Mezclando audio*, *Renderizando fotogramas*, *Codificando video*, *Finalizando*) y, al terminar, un resumen con el total de fotogramas exportados, resolución y tiempo empleado.
+</Steps>
+
+<Aside type="tip">
+  ¿Necesitas exportar desde scripts o integración continua sin abrir la interfaz? Consulta la guía de [CLI Headless y Servidor MCP](/referencia/cli-headless-y-mcp/) para usar `celari-cli render frame` y `celari-cli export`.
+</Aside>

@@ -1,0 +1,74 @@
+---
+title: Edición de nodos y transformaciones
+description: Domina la herramienta Transformación Libre (Q) para escalar, rotar y mover el pivote, y la Subselección (A) para ajustar nodos Bézier.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import transformacionLibre from '../../../assets/screenshots/05-transformacion-libre.png';
+import subseleccionNodos from '../../../assets/screenshots/06-subseleccion-nodos.png';
+
+Cuando el curvado directo de la herramienta Selección (`V`) no es suficiente, Celari ofrece dos herramientas de precisión: **Transformación Libre (`Q`)** para manipular el objeto entero y **Subselección (`A`)** para editar la geometría interna de los trazados Bézier.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/edicion-de-nodos-y-transformaciones.mp4"
+  poster="/videos/edicion-de-nodos-y-transformaciones-poster.jpg"
+  title="Pivote y rotación con Transformación Libre (Q) vs. Subselección (A)"
+  duration="0:08"
+  caption="Demostración paso a paso de cómo mover el punto de pivote antes de rotar y cómo ajustar una tangente Bézier con Subselección."
+/>
+
+## Transformación Libre (`Q`)
+
+La herramienta **Transformación Libre** (<Kbd keys={['Q']} />) muestra un marco delimitador alrededor del elemento seleccionado con controles visuales interactivos sobre el escenario.
+
+<Screenshot
+  src={transformacionLibre}
+  alt="Herramienta Transformación Libre mostrando los manejadores de esquina, rotación y pivote"
+  caption="Transformación Libre (Q) activa sobre la esfera naranja, con el marco ámbar, los 8 manejadores de escala, el tirador superior de rotación y el punto de pivote central."
+/>
+
+### Qué puedes hacer con Transformación Libre
+
+- **Escalar libremente**: arrastra cualquiera de los 4 manejadores de esquina o los 4 manejadores laterales.
+- **Escalar proporcionalmente**: mantén pulsada la tecla <Kbd keys={['Shift']} /> mientras arrastras una esquina para conservar la relación de aspecto.
+- **Rotar**: arrastra el **círculo ámbar superior** conectado al borde superior del marco. Toda rotación y escalado se realiza alrededor del punto de pivote.
+- **Mover el pivote**: arrastra el **círculo blanco con borde ámbar** del centro hacia cualquier otra posición (por ejemplo, la base de un personaje o una articulación).
+- **Desplazar el objeto**: arrastra desde el interior del marco.
+
+<Aside type="tip">
+  En la tarjeta **SELECCIÓN** del Inspector derecho también puedes introducir valores exactos para **X / Y**, **Pivote (PX / PY)**, **Escala (SX / SY)** y **Rotación (°)**. Cada cambio se registra en el historial de **Deshacer/Rehacer**.
+</Aside>
+
+## Subselección y edición de nodos Bézier (`A`)
+
+Si necesitas afinar la silueta exacta de un trazo de Lápiz, Pincel o figura convertida en curva, cambia a **Subselección** (<Kbd keys={['A']} />).
+
+<Screenshot
+  src={subseleccionNodos}
+  alt="Herramienta Subselección mostrando nodos de ancla cuadrados y manejadores tangentes Bézier"
+  caption="Subselección (A) activa sobre una forma orgánica: los cuadrados blancos son anclas de la ruta y los puntos ámbar conectados por líneas grises son los tiradores de curvatura."
+/>
+
+<Steps>
+1. **Selecciona la forma**
+
+   Con la herramienta <Kbd keys={['A']} /> activa, haz clic sobre cualquier objeto vectorial del escenario para revelar sus puntos de control.
+
+2. **Mueve anclas de posición**
+
+   Arrastra los **cuadrados blancos** para reubicar los vértices del trazado.
+
+3. **Ajusta la curvatura con las tangentes**
+
+   Arrastra los **puntos circulares ámbar** unidos mediante líneas grises a cada ancla para controlar el ángulo y la tensión de entrada y salida de cada segmento cúbico o cuadrático.
+</Steps>
+
+## Selección múltiple y borrado rápido
+
+- Con **Selección (`V`)**, arrastra un **marco de selección (marquee)** desde un espacio vacío para seleccionar varios objetos a la vez, o mantén <Kbd keys={['Shift']} /> + clic para añadir o quitar objetos de la selección.
+- Pulsa <Kbd keys={['Delete']} /> o <Kbd keys={['Backspace']} /> para eliminar los elementos seleccionados del fotograma clave actual.

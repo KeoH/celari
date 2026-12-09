@@ -4,7 +4,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::elements::{Symbol, TweenConfig};
 use crate::error::ModelError;
-use crate::ids::{AudioAssetId, BitmapAssetId, ColorSwatchId, FolderId, SceneId, SymbolId};
+use crate::ids::{
+    AudioAssetId, BitmapAssetId, ColorSwatchId, ExternalLibraryId, FolderId, SceneId, SymbolId,
+};
 use crate::timeline::{Layer, Timeline};
 
 /// Rational frame rate representation to avoid floating-point drift (e.g. 24000/1001 for 23.976 FPS).
@@ -15,10 +17,18 @@ pub struct FrameRate {
 }
 
 impl FrameRate {
+    pub const FPS_8: Self = Self { num: 8, den: 1 };
+    pub const FPS_10: Self = Self { num: 10, den: 1 };
     pub const FPS_12: Self = Self { num: 12, den: 1 };
+    pub const FPS_15: Self = Self { num: 15, den: 1 };
     pub const FPS_24: Self = Self { num: 24, den: 1 };
     pub const FPS_23_976: Self = Self {
         num: 24_000,
+        den: 1001,
+    };
+    pub const FPS_25: Self = Self { num: 25, den: 1 };
+    pub const FPS_29_97: Self = Self {
+        num: 30_000,
         den: 1001,
     };
     pub const FPS_30: Self = Self { num: 30, den: 1 };
@@ -30,6 +40,35 @@ impl FrameRate {
             return Err(ModelError::InvalidFrameRate { num, den });
         }
         Ok(Self { num, den })
+    }
+
+    /// Converts a floating-point FPS value into an exact rational `FrameRate`,
+    /// snapping standard NTSC rates (`23.976` -> `24000/1001`, `29.97` -> `30000/1001`)
+    /// and reducing custom decimals cleanly.
+    pub fn from_f64(fps: f64) -> Result<Self, ModelError> {
+        if !fps.is_finite() || fps <= 0.0 {
+            return Err(ModelError::InvalidFrameRate { num: 0, den: 1 });
+        }
+        if (fps - 23.976).abs() < 0.01 {
+            return Ok(Self::FPS_23_976);
+        }
+        if (fps - 29.97).abs() < 0.01 {
+            return Ok(Self::FPS_29_97);
+        }
+        let rounded = fps.round();
+        if (fps - rounded).abs() < 1e-4 && rounded >= 1.0 && rounded <= u32::MAX as f64 {
+            return Ok(Self {
+                num: rounded as u32,
+                den: 1,
+            });
+        }
+        let scale: u32 = 1000;
+        let raw_num = (fps * f64::from(scale)).round().max(1.0) as u32;
+        let g = gcd_u32(raw_num, scale);
+        Ok(Self {
+            num: raw_num / g,
+            den: scale / g,
+        })
     }
 
     /// Returns the frame rate as a floating-point frames-per-second value.
@@ -66,6 +105,15 @@ impl Default for FrameRate {
     fn default() -> Self {
         Self::FPS_24
     }
+}
+
+fn gcd_u32(mut a: u32, mut b: u32) -> u32 {
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a.max(1)
 }
 
 /// 8-bit sRGB color with straight alpha channel.
@@ -171,12 +219,21 @@ impl Default for ColorRgba8 {
     }
 }
 
+/// Link pointing a local [`ColorSwatch`] back to a swatch in an external master library.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SwatchSourceLink {
+    pub library_id: ExternalLibraryId,
+    pub source_swatch_id: ColorSwatchId,
+}
+
 /// A named linked color swatch stored in the project library.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ColorSwatch {
     pub id: ColorSwatchId,
     pub name: String,
     pub color: ColorRgba8,
+    #[serde(default)]
+    pub source_link: Option<SwatchSourceLink>,
 }
 
 /// A color reference that is either an inline literal or linked to a library swatch.
@@ -247,6 +304,8 @@ impl Default for StageSettings {
 pub struct ProjectMetadata {
     pub title: String,
     pub author: String,
+    #[serde(default)]
+    pub description: String,
     pub created_at: String,
     pub modified_at: String,
 }
@@ -285,6 +344,15 @@ pub struct LibraryFolder {
     pub parent_id: Option<FolderId>,
 }
 
+/// Reference to an external master `.clr` / `.clrlib` library file for Authortime Sharing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExternalLibraryRef {
+    pub id: ExternalLibraryId,
+    pub name: String,
+    /// Path to the master library file (relative to the project `.clr` when possible, or absolute).
+    pub path: String,
+}
+
 /// Project-wide reusable assets, symbols, and linked color swatches.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Library {
@@ -293,6 +361,8 @@ pub struct Library {
     pub bitmap_assets: HashMap<BitmapAssetId, BitmapAssetMeta>,
     pub swatches: HashMap<ColorSwatchId, ColorSwatch>,
     pub folders: Vec<LibraryFolder>,
+    #[serde(default)]
+    pub external_libraries: Vec<ExternalLibraryRef>,
 }
 
 impl Library {
@@ -316,6 +386,7 @@ impl Library {
                     id,
                     name: name.to_string(),
                     color,
+                    source_link: None,
                 },
             );
         }
@@ -324,6 +395,43 @@ impl Library {
             swatches,
             ..Self::default()
         }
+    }
+
+    /// Looks up a registered external library reference by ID.
+    pub fn external_library(&self, id: ExternalLibraryId) -> Option<&ExternalLibraryRef> {
+        self.external_libraries.iter().find(|lib| lib.id == id)
+    }
+
+    /// Finds an existing local symbol already linked to `(library_id, source_symbol_id)`.
+    pub fn find_linked_symbol(
+        &self,
+        library_id: ExternalLibraryId,
+        source_symbol_id: SymbolId,
+    ) -> Option<SymbolId> {
+        self.symbols.values().find_map(|s| {
+            let link = s.source_link.as_ref()?;
+            if link.library_id == library_id && link.source_symbol_id == source_symbol_id {
+                Some(s.id)
+            } else {
+                None
+            }
+        })
+    }
+
+    /// Finds an existing local swatch already linked to `(library_id, source_swatch_id)`.
+    pub fn find_linked_swatch(
+        &self,
+        library_id: ExternalLibraryId,
+        source_swatch_id: ColorSwatchId,
+    ) -> Option<ColorSwatchId> {
+        self.swatches.values().find_map(|sw| {
+            let link = sw.source_link.as_ref()?;
+            if link.library_id == library_id && link.source_swatch_id == source_swatch_id {
+                Some(sw.id)
+            } else {
+                None
+            }
+        })
     }
 }
 

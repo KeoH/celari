@@ -1,6 +1,6 @@
 use std::fs::{self, File};
 use std::io::BufWriter;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Instant;
 
 use celari_render::{CpuRenderer, GpuRenderer, StageRenderOptions};
@@ -14,7 +14,7 @@ use crate::error::ExportError;
 use crate::pipeline::{
     ValidatedExportPlan, check_cancelled, evaluate_scaled_scene, export_render_options,
     finalize_rgba8_pixels, format_sample_rate_tag, mix_audio_for_plan, render_cpu_frame,
-    try_init_gpu_renderer, write_wav_file,
+    try_init_gpu_renderer, write_rgba8_png, write_wav_file,
 };
 
 /// Chunk size bounding in-flight memory while keeping rayon PNG encoding workers saturated.
@@ -297,17 +297,4 @@ fn encode_batch_cpu(
             write_rgba8_png(path, plan.width, plan.height, &rgba)
         },
     )
-}
-
-fn write_rgba8_png(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<(), ExportError> {
-    let file = File::create(path)?;
-    let w = BufWriter::with_capacity(64 * 1024, file);
-    let mut encoder = png::Encoder::new(w, width, height);
-    encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
-    encoder.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
-    let mut writer = encoder.write_header()?;
-    writer.write_image_data(rgba)?;
-    writer.finish()?;
-    Ok(())
 }

@@ -1,0 +1,40 @@
+---
+title: Formato de proyecto (.clr)
+description: Cómo funciona el formato autocontenido .clr, el guardado atómico sin corrupción y la recuperación ante cierres inesperados.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Los proyectos de Celari Studio se guardan con extensión `.clr`. Internamente es un archivo contenedor **ZIP** estándar que empaqueta tanto la estructura vectorial de tus escenas como todos los recursos de audio e imagen importados, de modo que puedas mover o compartir un proyecto en un único archivo.
+
+## Estructura interna de un archivo `.clr`
+
+```text
+mi_proyecto.clr (ZIP)
+├── manifest.json             # Versión de formato (v1), metadatos, FPS y tamaño del escenario
+├── library.json              # Swatches vinculados, carpetas y catálogo de assets
+├── scenes/
+│   └── scene_001_<id>.json   # Capas, fotogramas clave, formas Bézier y Classic Tweens
+├── symbols/
+│   └── sym_<id>.json         # Definiciones de símbolos Graphic y MovieClip
+└── assets/
+    ├── audio/                # Pistas originales (WAV, MP3, OGG, FLAC)
+    └── images/               # Imágenes rasterizadas incrustadas
+```
+
+Los archivos JSON se comprimen con **Deflate** para mantener proyectos ligeros y legibles para herramientas externas o control de versiones, mientras que los archivos binarios multimedia (`assets/`) se almacenan con método **Stored** (sin recomprimir) para acelerar la apertura y el guardado.
+
+## Guardado atómico seguro
+
+Al guardar con **Guardar** (`Ctrl+S`), Celari valida primero los invariantes del proyecto, escribe el paquete completo en un archivo temporal adyacente (`.clr.tmp`), vacía los búferes a disco y realiza un renombrado atómico al archivo `.clr` final. Así, si ocurre un corte eléctrico o se interrumpe la escritura, tu archivo `.clr` previo nunca queda corrupto a medias.
+
+## Recuperación automática ante cierres inesperados
+
+Celari mantiene una instantánea en memoria sincronizada tras cada operación. En caso de un fallo crítico inesperado (*panic*), el gancho de recuperación guarda automáticamente un paquete `.clr` de emergencia dentro de la carpeta temporal del sistema:
+
+- **Linux / macOS**: `/tmp/celari_recovery/` (o el directorio `TMPDIR` del entorno).
+- **Windows**: `%TEMP%\celari_recovery\`.
+
+<Aside type="tip">
+  Puedes abrir cualquier archivo `.clr` de recuperación directamente desde el botón **Abrir** (`Ctrl+O`) de la barra superior.
+</Aside>

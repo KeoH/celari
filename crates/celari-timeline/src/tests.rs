@@ -166,6 +166,7 @@ fn color_effect_interpolation_and_composition() {
             id: swatch_id,
             name: "Red".to_string(),
             color: ColorRgba8::new(200, 0, 0, 255),
+            source_link: None,
         },
     );
 
@@ -212,6 +213,7 @@ fn timeline_gaps_z_order_and_swatch_resolution() {
             id: swatch_id,
             name: "Sky".to_string(),
             color: ColorRgba8::new(100, 150, 250, 255),
+            source_link: None,
         },
     );
 
@@ -424,6 +426,7 @@ fn symbol_playback_modes_nesting_and_diamond_reuse() {
             },
             pivot: [2.0, 0.0],
             folder_id: None,
+            source_link: None,
         },
     );
 
@@ -478,6 +481,7 @@ fn symbol_playback_modes_nesting_and_diamond_reuse() {
             },
             pivot: [0.0, 0.0],
             folder_id: None,
+            source_link: None,
         },
     );
 
@@ -590,6 +594,7 @@ fn symbol_cycle_detection_returns_error_without_overflow() {
             },
             pivot: [0.0, 0.0],
             folder_id: None,
+            source_link: None,
         },
     );
     project.library.symbols.insert(
@@ -603,6 +608,7 @@ fn symbol_cycle_detection_returns_error_without_overflow() {
             },
             pivot: [0.0, 0.0],
             folder_id: None,
+            source_link: None,
         },
     );
 

@@ -61,6 +61,12 @@ impl StageViewportTransform {
         self.stage_height = f64::from(stage_height.max(1));
     }
 
+    /// Updates only the stage dimensions (e.g. immediately after Document Settings changes).
+    pub fn set_stage_size(&mut self, stage_width: u32, stage_height: u32) {
+        self.stage_width = f64::from(stage_width.max(1));
+        self.stage_height = f64::from(stage_height.max(1));
+    }
+
     /// Centers the stage and fits it comfortably inside `viewport_rect` with `padding_pts` margin.
     pub fn fit_stage(&mut self, padding_pts: f32) {
         let avail_w = f64::from((self.viewport_rect.width() - padding_pts * 2.0).max(16.0));

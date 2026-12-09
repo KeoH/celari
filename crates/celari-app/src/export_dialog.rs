@@ -1,4 +1,4 @@
-//! Background export modal dialog (PNG Sequence + WAV and MP4 / WebM).
+//! Background export modal dialog (Single PNG, PNG Sequence + WAV, and MP4 / WebM).
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -9,8 +9,8 @@ use std::thread;
 use celari_audio::AudioSource;
 use celari_export::{
     ExportBackend, ExportCancel, ExportConfig, ExportInputs, ExportPhase, ExportProgress,
-    ExportReport, ExportResolution, FfmpegSidecarBackend, ImageSequenceAudioBackend, VideoFormat,
-    WavBitDepth,
+    ExportReport, ExportResolution, FfmpegSidecarBackend, ImageSequenceAudioBackend,
+    SinglePngBackend, VideoFormat, WavBitDepth,
 };
 use celari_model::ids::{AudioAssetId, BitmapAssetId};
 use celari_model::project::Project;
@@ -22,6 +22,7 @@ use crate::theme::ThemeTokens;
 /// Target export format chosen in the modal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExportModeChoice {
+    PngImage,
     PngSequenceWav,
     VideoMp4,
     VideoWebm,
@@ -51,6 +52,7 @@ pub struct ExportDialog {
     pub file_prefix: String,
     pub output_path: PathBuf,
     pub custom_range: bool,
+    pub target_frame: u32,
     pub range_start: u32,
     pub range_end: u32,
     pub crf: u8,
@@ -74,11 +76,12 @@ impl ExportDialog {
             open: false,
             mode: ExportModeChoice::PngSequenceWav,
             resolution_preset: ExportResolutionPreset::Scale1x,
-            transparent_background: false,
+            transparent_background: true,
             wav_bit_depth: WavBitDepth::Int24,
             file_prefix: "celari_clip".to_string(),
             output_path: PathBuf::from("celari_export"),
             custom_range: false,
+            target_frame: 0,
             range_start: 0,
             range_end: 48,
             crf: 18,
@@ -92,6 +95,15 @@ impl ExportDialog {
     }
 
     pub fn open_for_project(&mut self, project: &Project, scene_idx: usize) {
+        self.open_for_project_at_frame(project, scene_idx, 0);
+    }
+
+    pub fn open_for_project_at_frame(
+        &mut self,
+        project: &Project,
+        scene_idx: usize,
+        current_frame: u32,
+    ) {
         self.open = true;
         self.last_error = None;
         self.last_report = None;
@@ -100,6 +112,7 @@ impl ExportDialog {
             .get(scene_idx)
             .map(|s| s.timeline.total_frames().max(1))
             .unwrap_or(1);
+        self.target_frame = current_frame;
         self.range_start = 0;
         self.range_end = total;
         if !project.metadata.title.trim().is_empty() {
@@ -177,8 +190,8 @@ impl ExportDialog {
             .collapsible(false)
             .resizable(false)
             .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
-            .default_width(440.0)
-            .max_width(440.0)
+            .default_width(480.0)
+            .max_width(480.0)
             .show(ctx, |ui| {
                 ui.add_enabled_ui(!self.running, |ui| {
                     ui.label(
@@ -186,7 +199,12 @@ impl ExportDialog {
                             .size(11.0)
                             .color(tokens.text_muted),
                     );
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.selectable_value(
+                            &mut self.mode,
+                            ExportModeChoice::PngImage,
+                            "Imagen PNG",
+                        );
                         ui.selectable_value(
                             &mut self.mode,
                             ExportModeChoice::PngSequenceWav,
@@ -228,20 +246,43 @@ impl ExportDialog {
                         );
                     });
 
-                    ui.horizontal(|ui| {
-                        ui.checkbox(&mut self.custom_range, "Rango personalizado");
-                        if self.custom_range {
-                            ui.add(egui::DragValue::new(&mut self.range_start).prefix("Inicio: "));
+                    if self.mode == ExportModeChoice::PngImage {
+                        ui.horizontal(|ui| {
+                            ui.label("Fotograma:");
                             ui.add(
-                                egui::DragValue::new(&mut self.range_end)
-                                    .range(self.range_start.saturating_add(1)..=100_000)
-                                    .prefix("Fin: "),
+                                egui::DragValue::new(&mut self.target_frame)
+                                    .range(0..=100_000),
                             );
-                        }
-                    });
+                            ui.label(
+                                RichText::new(format!("(#{} en línea de tiempo)", self.target_frame + 1))
+                                    .size(11.0)
+                                    .color(tokens.text_muted),
+                            );
+                        });
+                    } else {
+                        ui.horizontal(|ui| {
+                            ui.checkbox(&mut self.custom_range, "Rango personalizado");
+                            if self.custom_range {
+                                ui.add(
+                                    egui::DragValue::new(&mut self.range_start).prefix("Inicio: "),
+                                );
+                                ui.add(
+                                    egui::DragValue::new(&mut self.range_end)
+                                        .range(self.range_start.saturating_add(1)..=100_000)
+                                        .prefix("Fin: "),
+                                );
+                            }
+                        });
+                    }
 
                     ui.add_space(6.0);
                     match self.mode {
+                        ExportModeChoice::PngImage => {
+                            ui.checkbox(
+                                &mut self.transparent_background,
+                                "Fondo transparente (PNG RGBA recto)",
+                            );
+                        }
                         ExportModeChoice::PngSequenceWav => {
                             ui.checkbox(
                                 &mut self.transparent_background,
@@ -359,6 +400,21 @@ impl ExportDialog {
 
     fn pick_destination(&mut self) {
         match self.mode {
+            ExportModeChoice::PngImage => {
+                let default_name = if self.file_prefix.trim().is_empty() {
+                    "celari_export.png".to_string()
+                } else {
+                    format!("{}.png", self.file_prefix.trim())
+                };
+                if let Some(file) = rfd::FileDialog::new()
+                    .set_title("Guardar imagen PNG")
+                    .add_filter("Imagen PNG", &["png"])
+                    .set_file_name(&default_name)
+                    .save_file()
+                {
+                    self.output_path = file;
+                }
+            }
             ExportModeChoice::PngSequenceWav => {
                 if let Some(dir) = rfd::FileDialog::new()
                     .set_title("Carpeta de exportación PNG + WAV")
@@ -406,6 +462,15 @@ impl ExportDialog {
 
         let mut output_path = self.output_path.clone();
         match self.mode {
+            ExportModeChoice::PngImage => {
+                let is_png = output_path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("png"));
+                if !is_png {
+                    output_path.set_extension("png");
+                }
+            }
             ExportModeChoice::VideoMp4 if output_path.extension().is_none() => {
                 output_path.set_extension("mp4");
             }
@@ -420,12 +485,17 @@ impl ExportDialog {
             _ => VideoFormat::Mp4H264,
         };
 
+        let frame_range = match self.mode {
+            ExportModeChoice::PngImage => Some(self.target_frame..self.target_frame.saturating_add(1)),
+            _ => self
+                .custom_range
+                .then_some(self.range_start..self.range_end.max(self.range_start + 1)),
+        };
+
         let config = ExportConfig {
             output_path,
             scene_index: scene_idx,
-            frame_range: self
-                .custom_range
-                .then_some(self.range_start..self.range_end.max(self.range_start + 1)),
+            frame_range,
             resolution,
             transparent_background: self.transparent_background,
             file_prefix: self.file_prefix.clone(),
@@ -452,7 +522,11 @@ impl ExportDialog {
         self.last_report = None;
         self.last_error = None;
         self.last_progress = Some(ExportProgress {
-            phase: ExportPhase::PreparingAudio,
+            phase: if mode == ExportModeChoice::PngImage {
+                ExportPhase::RenderingFrames
+            } else {
+                ExportPhase::PreparingAudio
+            },
             current_frame: 0,
             total_frames: 1,
             fraction: 0.0,
@@ -466,6 +540,9 @@ impl ExportDialog {
                 ctx_clone.request_repaint();
             };
             let result = match mode {
+                ExportModeChoice::PngImage => SinglePngBackend::new()
+                    .export(&inputs, &config, Some(&cancel_worker), &mut on_progress)
+                    .map_err(|e| e.to_string()),
                 ExportModeChoice::PngSequenceWav => ImageSequenceAudioBackend::new()
                     .export(&inputs, &config, Some(&cancel_worker), &mut on_progress)
                     .map_err(|e| e.to_string()),

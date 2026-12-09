@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Annotation {
+  num: number;
+  label: string;
+  desc: string;
+}
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  priority?: boolean;
+  annotations?: Annotation[];
+}
+
+const { src, alt, caption, priority = false, annotations = [] } = Astro.props;
+const uid = `celari-shot-${crypto.randomUUID().slice(0, 8)}`;
+const dialogId = `${uid}-dialog`;
+const titleId = `${uid}-title`;
+---
+
+<figure class="celari-shot">
+  <button
+    type="button"
+    class="celari-shot-trigger"
+    commandfor={dialogId}
+    command="show-modal"
+    aria-label={`Ampliar captura: ${alt}`}
+  >
+    {
+      priority ? (
+        <Image src={src} alt={alt} fetchpriority="high" loading="eager" widths={[720, 1080, 1440]} />
+      ) : (
+        <Image src={src} alt={alt} loading="lazy" widths={[720, 1080, 1440]} />
+      )
+    }
+    <span class="celari-shot-hint" aria-hidden="true">Ampliar</span>
+  </button>
+
+  {caption && <figcaption class="celari-shot-caption">{caption}</figcaption>}
+
+  {
+    annotations.length > 0 && (
+      <ol class="celari-annotations">
+        {annotations.map((item) => (
+          <li>
+            <span class="celari-ann-badge">{item.num}</span>
+            <span>
+              <strong>{item.label}:</strong> {item.desc}
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  <dialog id={dialogId} class="celari-lightbox" closedby="any" aria-labelledby={titleId}>
+    <div class="celari-lightbox-bar">
+      <p id={titleId} class="celari-lightbox-title">{caption ?? alt}</p>
+      <button
+        type="button"
+        class="celari-lightbox-close"
+        commandfor={dialogId}
+        command="close"
+        aria-label="Cerrar vista ampliada"
+      >
+        Cerrar
+      </button>
+    </div>
+    <div class="celari-lightbox-body">
+      <Image src={src} alt={alt} loading="lazy" fetchpriority="low" widths={[1080, 1440]} />
+    </div>
+  </dialog>
+</figure>
+
+<script>
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    import('invokers-polyfill');
+  }
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    document.querySelectorAll<HTMLDialogElement>('dialog.celari-lightbox').forEach((dialog) => {
+      if (dialog.dataset.celariFallbackBound === '1') return;
+      dialog.dataset.celariFallbackBound = '1';
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const isDialogContent =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (isDialogContent) return;
+        dialog.close();
+      });
+    });
+  }
+</script>

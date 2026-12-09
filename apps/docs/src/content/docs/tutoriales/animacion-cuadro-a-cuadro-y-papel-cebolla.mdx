@@ -1,0 +1,74 @@
+---
+title: Animación cuadro a cuadro y Papel Cebolla
+description: Tutorial práctico paso a paso para animar cuadro a cuadro con F5, F6, F7 y ver fotogramas anteriores y posteriores mediante Papel Cebolla.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import papelCebolla from '../../../assets/screenshots/07-papel-cebolla-cuadro-a-cuadro.png';
+
+La **Línea de Tiempo** de Celari adopta la mecánica clásica de fotogramas clave: un dibujo permanece visible a lo largo de su exposición hasta que encuentra el siguiente fotograma clave o un fotograma clave vacío.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/animacion-cuadro-a-cuadro-y-papel-cebolla.mp4"
+  poster="/videos/animacion-cuadro-a-cuadro-y-papel-cebolla-poster.jpg"
+  title="Claves F6 cada 2 fotogramas y fantasmas de Papel Cebolla (Alt+O)"
+  duration="0:08"
+  caption="Cómo se sincroniza el cabezal con los fotogramas clave y cómo los fantasmas previos (#E05A6D) y posteriores (#34B38A) guían el arco de rebote."
+/>
+
+<Screenshot
+  src={papelCebolla}
+  alt="Animación de una pelota rebotando con Papel Cebolla mostrando fantasmas rojos y verdes"
+  caption="Papel Cebolla activo sobre una animación en 'dos' (cada clave dura 2 fotogramas): en rojo (#E05A6D) los fotogramas previos y en verde (#34B38A) el fotograma siguiente."
+/>
+
+## Tipos de fotogramas en la cuadrícula
+
+- **Fotograma clave con contenido (`●` sólido)**: contiene dibujos, símbolos o audio. Se crea con <Kbd keys={['F6']} /> (o botón **Clave F6**), duplicando el contenido del fotograma clave anterior para que puedas ajustarlo sin redibujar todo.
+- **Fotograma clave vacío (`○` hueco)**: corta la exposición anterior y deja el lienzo limpio para dibujar una pose nueva desde cero. Se crea con <Kbd keys={['F7']} /> (o botón **Vacío F7**).
+- **Exposición extendida (barra continua)**: alarga la duración del fotograma clave actual sin crear un dibujo nuevo. Se añade con <Kbd keys={['F5']} /> y se recorta con <Kbd keys={['Shift', 'F5']} />.
+
+## Tutorial: Anima una pelota rebotando
+
+<Steps>
+1. **Prepara la capa de fondo (Suelo)**
+
+   Dibuja una línea horizontal con <Kbd keys={['N']} /> en la capa inicial. Coloca el cabezal en el fotograma 14 o 20 y pulsa <Kbd keys={['F5']} /> para extender el suelo durante toda la escena.
+
+2. **Crea una capa nueva para la pelota**
+
+   Haz clic en **+ Capa** en la esquina superior derecha de la Línea de Tiempo. Asegúrate de que esa nueva capa esté seleccionada (resaltada con el indicador naranja).
+
+3. **Dibuja la posición inicial en el fotograma 1**
+
+   Con la herramienta **Óvalo** (<Kbd keys={['O']} />) y <Kbd keys={['Shift']} /> pulsado, dibuja la pelota en la parte superior izquierda del escenario.
+
+4. **Activa el Papel Cebolla**
+
+   Pulsa <Kbd keys={['Alt', 'O']} /> (o el botón **Cebolla** en la barra superior o en la Línea de Tiempo).
+
+   Aparecerán dos selectores numéricos junto al botón **Cebolla** en la barra de transporte:
+   - **`-` (0 a 8)**: cuántos fotogramas anteriores mostrar en tinte carmesí (`#E05A6D`).
+   - **`+` (0 a 8)**: cuántos fotogramas posteriores mostrar en tinte esmeralda (`#34B38A`).
+
+5. **Avanza en el tiempo y crea las poses clave**
+
+   Avanza 2 fotogramas pulsando <Kbd keys={['.']} /> dos veces, pulsa <Kbd keys={['F6']} /> (**Insertar Clave**) y mueve la pelota hacia abajo con **Selección** (<Kbd keys={['V']} />).
+
+   Repite el proceso hasta llegar al suelo: en el fotograma de impacto, usa **Transformación Libre** (<Kbd keys={['Q']} />) para achatar la pelota (*squash*) y luego vuelve a estirarla en el rebote ascendente.
+
+6. **Revisa el movimiento y reproduce**
+
+   - Usa <Kbd keys={[',']} /> y <Kbd keys={['.']} /> para retroceder o avanzar fotograma a fotograma (*scrubbing*).
+   - Activa **Loop** en la barra de transporte y pulsa <Kbd keys={['Enter']} /> para reproducir o pausar en bucle.
+   - Haz clic en **⏮** para saltar de inmediato al fotograma 1.
+</Steps>
+
+<Aside type="tip">
+  También puedes hacer clic derecho directamente sobre cualquier celda de la cuadrícula de la Línea de Tiempo para acceder al menú contextual con **Insertar Fotograma (F5)**, **Quitar Fotograma (Shift+F5)**, **Insertar Clave (F6)** e **Insertar Clave Vacío (F7)**.
+</Aside>

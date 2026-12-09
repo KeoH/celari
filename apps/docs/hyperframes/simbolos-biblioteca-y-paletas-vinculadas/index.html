@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Símbolos y Paleta Vinculada</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #232730;
+        color: #e5904d;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 18px;
+      }
+      .library-panel {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #9ca3b2;
+      }
+      .swatch-row, .sym-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 13px;
+      }
+      .swatch-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .stage-panel {
+        background: #f8f8fa;
+        border-radius: 10px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #181b22;
+      }
+      .stage-note {
+        font-size: 14px;
+        font-weight: 600;
+        color: #525866;
+      }
+      .instances-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        align-items: center;
+      }
+      .inst-card {
+        background: #ffffff;
+        border: 2px solid #e6e8ec;
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .inst-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #ebeef2;
+        color: #181b22;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <h1><span class="badge">F8</span> Símbolos reutilizables y Paleta Vinculada</h1>
+          <span id="phase-text" class="badge">1. Convertir en Símbolo e instanciar</span>
+        </header>
+
+        <div class="grid">
+          <aside class="library-panel">
+            <div class="card">
+              <span class="card-label">SÍMBOLOS</span>
+              <div id="sym-item" class="sym-row">
+                <span>Esfera_Hero (Graphic)</span>
+                <span class="badge">F8</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <span class="card-label">PALETA VINCULADA (SWATCHES)</span>
+              <div id="sw-row" class="swatch-row">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span id="sw-dot" class="swatch-dot" style="background: #e5904d;"></span>
+                  <span>Primario</span>
+                </div>
+                <span id="sw-hex" style="font-family: 'JetBrains Mono', monospace; color: #9ca3b2;">#E5904D</span>
+              </div>
+              <p style="font-size: 12px; color: #9ca3b2; line-height: 1.45;">
+                Al editar un swatch vinculado, todas las instancias que lo usan cambian a la vez.
+              </p>
+            </div>
+          </aside>
+
+          <main class="stage-panel">
+            <span class="stage-note">Escenario: 3 instancias de <strong>Esfera_Hero</strong> enlazadas al swatch <strong>Primario</strong></span>
+            <div class="instances-grid">
+              <div id="inst-1" class="inst-card">
+                <svg viewBox="0 0 140 140" width="130" height="130" fill="none">
+                  <circle class="hero-fill" cx="70" cy="70" r="48" fill="#E5904D" stroke="#181B22" stroke-width="6" />
+                  <circle cx="54" cy="54" r="10" fill="rgba(255,255,255,0.45)" />
+                </svg>
+                <span class="inst-tag">Loop</span>
+              </div>
+              <div id="inst-2" class="inst-card">
+                <svg viewBox="0 0 140 140" width="130" height="130" fill="none">
+                  <circle class="hero-fill" cx="70" cy="70" r="48" fill="#E5904D" stroke="#181B22" stroke-width="6" />
+                  <circle cx="54" cy="54" r="10" fill="rgba(255,255,255,0.45)" />
+                </svg>
+                <span class="inst-tag">1x</span>
+              </div>
+              <div id="inst-3" class="inst-card">
+                <svg viewBox="0 0 140 140" width="130" height="130" fill="none">
+                  <circle class="hero-fill" cx="70" cy="70" r="48" fill="#E5904D" stroke="#181B22" stroke-width="6" />
+                  <circle cx="54" cy="54" r="10" fill="rgba(255,255,255,0.45)" />
+                </svg>
+                <span class="inst-tag">Fijo (fr. 0)</span>
+              </div>
+            </div>
+            <span id="bottom-note" class="stage-note">Cada instancia puede reproducirse en Loop, 1x o Fijo sin duplicar geometría.</span>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const phaseText = document.getElementById("phase-text");
+      const swHex = document.getElementById("sw-hex");
+      const bottomNote = document.getElementById("bottom-note");
+      const tl = gsap.timeline({ paused: true });
+
+      // Aparición escalonada de símbolo e instancias (0 -> 3.6s)
+      tl.fromTo("#sym-item", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.2);
+      tl.fromTo("#inst-1", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 0.6);
+      tl.fromTo("#inst-2", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 1.25);
+      tl.fromTo("#inst-3", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 1.9);
+
+      // Cambio de Swatch vinculado: Ámbar -> Turquesa -> Carmesí (3.7 -> 8.0s)
+      tl.call(() => {
+        phaseText.textContent = "2. Recoloración global vía Swatch";
+        bottomNote.textContent = "Editando el swatch 'Primario': todas las instancias se actualizan al instante.";
+      }, null, 3.6);
+      tl.to("#sw-row", { borderColor: "#4db6ac", duration: 0.25 }, 3.7);
+      tl.to("#sw-dot", { backgroundColor: "#4db6ac", duration: 0.6 }, 4.0);
+      tl.to(".hero-fill", { attr: { fill: "#4DB6AC" }, duration: 0.6 }, 4.0);
+      tl.call(() => { swHex.textContent = "#4DB6AC"; }, null, 4.3);
+
+      tl.to("#sw-row", { borderColor: "#e05a6d", duration: 0.25 }, 5.8);
+      tl.to("#sw-dot", { backgroundColor: "#e05a6d", duration: 0.6 }, 6.0);
+      tl.to(".hero-fill", { attr: { fill: "#E05A6D" }, duration: 0.6 }, 6.0);
+      tl.call(() => { swHex.textContent = "#E05A6D"; }, null, 6.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

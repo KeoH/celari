@@ -82,6 +82,8 @@ pub enum ShortcutAction {
     InsertKeyframe,
     InsertBlankKeyframe,
     ConvertToSymbol,
+    DuplicateSelection,
+    BreakApartSymbol,
     ToggleOnionSkin,
     ToggleFocusMode,
     Undo,
@@ -89,6 +91,8 @@ pub enum ShortcutAction {
     SaveProject,
     OpenProject,
     NewProject,
+    DocumentSettings,
+    ToggleScenesPanel,
     DeleteSelection,
 }
 
@@ -109,6 +113,9 @@ pub fn resolve_key_shortcut(
             Key::S => return Some(ShortcutAction::SaveProject),
             Key::O => return Some(ShortcutAction::OpenProject),
             Key::N => return Some(ShortcutAction::NewProject),
+            Key::J => return Some(ShortcutAction::DocumentSettings),
+            Key::D if !text_editing => return Some(ShortcutAction::DuplicateSelection),
+            Key::B if !text_editing => return Some(ShortcutAction::BreakApartSymbol),
             _ => {}
         }
     }
@@ -123,6 +130,7 @@ pub fn resolve_key_shortcut(
 
     if !cmd && !modifiers.alt {
         match key {
+            Key::F2 if modifiers.shift => return Some(ShortcutAction::ToggleScenesPanel),
             Key::F5 if modifiers.shift => return Some(ShortcutAction::RemoveFrame),
             Key::F5 => return Some(ShortcutAction::InsertFrame),
             Key::F6 => return Some(ShortcutAction::InsertKeyframe),

@@ -1,0 +1,299 @@
+{
+  "ops": [
+    {
+      "op": "set_stage",
+      "title": "AI_Bouncing_Ball",
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "background_color": "#EEF4FA"
+    },
+    {
+      "op": "add_swatch",
+      "as": "$ball_fill",
+      "name": "Ball Orange",
+      "color": "#E5904D"
+    },
+    {
+      "op": "add_swatch",
+      "as": "$ink",
+      "name": "Ink Dark",
+      "color": "#181B22"
+    },
+    {
+      "op": "set_layer_state",
+      "layer": "Layer 1",
+      "name": "Background"
+    },
+    {
+      "op": "insert_frames",
+      "layer": "Background",
+      "at_frame": 0,
+      "count": 23
+    },
+    {
+      "op": "add_rect",
+      "as": "$sky",
+      "layer": "Background",
+      "frame": 0,
+      "x": 0,
+      "y": 0,
+      "width": 1280,
+      "height": 580,
+      "fill": {
+        "type": "linear_gradient",
+        "start": [640, 0],
+        "end": [640, 580],
+        "stops": [
+          { "offset": 0.0, "color": "#CFE4F7" },
+          { "offset": 1.0, "color": "#F5F1E6" }
+        ]
+      }
+    },
+    {
+      "op": "add_rect",
+      "as": "$floor_band",
+      "layer": "Background",
+      "frame": 0,
+      "x": 0,
+      "y": 580,
+      "width": 1280,
+      "height": 140,
+      "fill": "#DCE3EC"
+    },
+    {
+      "op": "add_line",
+      "as": "$ground_line",
+      "layer": "Background",
+      "frame": 0,
+      "x1": 120,
+      "y1": 580,
+      "x2": 1160,
+      "y2": 580,
+      "stroke": {
+        "color": "swatch:$ink",
+        "width": 4.0,
+        "cap": "round",
+        "join": "round"
+      }
+    },
+    {
+      "op": "add_layer",
+      "as": "$shadow_layer",
+      "name": "Shadow"
+    },
+    {
+      "op": "insert_frames",
+      "layer": "$shadow_layer",
+      "at_frame": 0,
+      "count": 23
+    },
+    {
+      "op": "add_oval",
+      "as": "$shadow_f0",
+      "layer": "$shadow_layer",
+      "frame": 0,
+      "x": -55,
+      "y": -14,
+      "width": 110,
+      "height": 28,
+      "fill": "#181B2233",
+      "transform": {
+        "x": 640,
+        "y": 586,
+        "scale_x": 0.55,
+        "scale_y": 0.55
+      }
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$shadow_layer",
+      "frame": 12
+    },
+    {
+      "op": "transform_element",
+      "layer": "$shadow_layer",
+      "frame": 12,
+      "element": "$shadow_f0",
+      "transform": {
+        "x": 640,
+        "y": 586,
+        "scale_x": 1.25,
+        "scale_y": 1.0
+      }
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$shadow_layer",
+      "frame": 23
+    },
+    {
+      "op": "transform_element",
+      "layer": "$shadow_layer",
+      "frame": 23,
+      "element": "$shadow_f0",
+      "transform": {
+        "x": 640,
+        "y": 586,
+        "scale_x": 0.55,
+        "scale_y": 0.55
+      }
+    },
+    {
+      "op": "set_tween",
+      "layer": "$shadow_layer",
+      "frame": 0,
+      "preset": "ease_in"
+    },
+    {
+      "op": "set_tween",
+      "layer": "$shadow_layer",
+      "frame": 12,
+      "preset": "ease_out"
+    },
+    {
+      "op": "add_layer",
+      "as": "$ball_layer",
+      "name": "Ball"
+    },
+    {
+      "op": "insert_frames",
+      "layer": "$ball_layer",
+      "at_frame": 0,
+      "count": 23
+    },
+    {
+      "op": "add_oval",
+      "as": "$ball",
+      "layer": "$ball_layer",
+      "frame": 0,
+      "x": -60,
+      "y": -60,
+      "width": 120,
+      "height": 120,
+      "fill": "swatch:$ball_fill",
+      "stroke": {
+        "color": "swatch:$ink",
+        "width": 5.0,
+        "cap": "round",
+        "join": "round"
+      },
+      "transform": {
+        "x": 640,
+        "y": 170,
+        "scale_x": 1.0,
+        "scale_y": 1.0
+      }
+    },
+    {
+      "op": "set_keyframe_label",
+      "layer": "$ball_layer",
+      "frame": 0,
+      "label": "Apex Start"
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$ball_layer",
+      "frame": 10
+    },
+    {
+      "op": "transform_element",
+      "layer": "$ball_layer",
+      "frame": 10,
+      "element": "$ball",
+      "transform": {
+        "x": 640,
+        "y": 485,
+        "scale_x": 0.86,
+        "scale_y": 1.18
+      }
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$ball_layer",
+      "frame": 12
+    },
+    {
+      "op": "transform_element",
+      "layer": "$ball_layer",
+      "frame": 12,
+      "element": "$ball",
+      "transform": {
+        "x": 640,
+        "y": 538,
+        "scale_x": 1.28,
+        "scale_y": 0.72
+      }
+    },
+    {
+      "op": "set_keyframe_label",
+      "layer": "$ball_layer",
+      "frame": 12,
+      "label": "Impact Squash"
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$ball_layer",
+      "frame": 14
+    },
+    {
+      "op": "transform_element",
+      "layer": "$ball_layer",
+      "frame": 14,
+      "element": "$ball",
+      "transform": {
+        "x": 640,
+        "y": 470,
+        "scale_x": 0.88,
+        "scale_y": 1.16
+      }
+    },
+    {
+      "op": "insert_keyframe",
+      "layer": "$ball_layer",
+      "frame": 23
+    },
+    {
+      "op": "transform_element",
+      "layer": "$ball_layer",
+      "frame": 23,
+      "element": "$ball",
+      "transform": {
+        "x": 640,
+        "y": 170,
+        "scale_x": 1.0,
+        "scale_y": 1.0
+      }
+    },
+    {
+      "op": "set_keyframe_label",
+      "layer": "$ball_layer",
+      "frame": 23,
+      "label": "Apex Return"
+    },
+    {
+      "op": "set_tween",
+      "layer": "$ball_layer",
+      "frame": 0,
+      "preset": "ease_in"
+    },
+    {
+      "op": "set_tween",
+      "layer": "$ball_layer",
+      "frame": 10,
+      "preset": "linear"
+    },
+    {
+      "op": "set_tween",
+      "layer": "$ball_layer",
+      "frame": 12,
+      "preset": "linear"
+    },
+    {
+      "op": "set_tween",
+      "layer": "$ball_layer",
+      "frame": 14,
+      "preset": "ease_out"
+    }
+  ]
+}

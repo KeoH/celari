@@ -62,3 +62,4 @@ define_id!(ElementId, "Unique identifier for a display element or vector shape."
 define_id!(ClipId, "Unique identifier for an audio clip placement on a timeline.");
 define_id!(ColorSwatchId, "Unique identifier for a linked color swatch in the library.");
 define_id!(FolderId, "Unique identifier for a library folder.");
+define_id!(ExternalLibraryId, "Unique identifier for a linked external/master library file.");

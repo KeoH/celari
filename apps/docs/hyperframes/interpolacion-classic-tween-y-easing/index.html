@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Classic Tween y Curva Ease</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .tween-tag {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(129, 140, 248, 0.16);
+        border: 1px solid #818cf8;
+        color: #818cf8;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .main-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 16px;
+      }
+      .stage-panel {
+        background: #f8f8fa;
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #181b22;
+      }
+      .stage-caption {
+        font-size: 14px;
+        font-weight: 600;
+        color: #525866;
+      }
+      .ease-panel {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ease-title {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #9ca3b2;
+      }
+      .preset-row {
+        display: flex;
+        gap: 8px;
+        font-size: 12px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .preset-btn {
+        flex: 1;
+        text-align: center;
+        padding: 6px 8px;
+        border-radius: 6px;
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #9ca3b2;
+      }
+      .graph-box {
+        flex: 1;
+        background: #13151a;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .timeline-strip {
+        height: 68px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .tween-track {
+        position: relative;
+        flex: 1;
+        height: 30px;
+        background: rgba(129, 140, 248, 0.16);
+        border: 1px solid #818cf8;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+      }
+      .kf-dot { width: 10px; height: 10px; border-radius: 999px; background: #e7e9ee; }
+      .tween-arrow { flex: 1; height: 2px; background: #818cf8; margin: 0 10px; }
+      .tl-head {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        left: 14px;
+        width: 4px;
+        border-radius: 2px;
+        background: #e5904d;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="9"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="9" data-track-index="0">
+        <header class="header">
+          <h1><span class="tween-tag">Classic Tween</span> Interpolación automática y Curva Ease</h1>
+          <span id="mode-badge" class="tween-tag">Modo: Lineal</span>
+        </header>
+
+        <div class="main-grid">
+          <div class="stage-panel">
+            <span class="stage-caption">Escenario: comparación de ritmo entre fotograma 1 y fotograma 24</span>
+            <svg viewBox="0 0 740 360" width="100%" height="360" fill="none">
+              <line x1="80" y1="180" x2="660" y2="180" stroke="#D4D8E2" stroke-width="4" stroke-linecap="round" />
+              <!-- Estela de espaciado -->
+              <g id="trail-linear">
+                <circle cx="152" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="225" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="297" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="370" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="442" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="515" cy="180" r="6" fill="#9CA3B2" />
+                <circle cx="587" cy="180" r="6" fill="#9CA3B2" />
+              </g>
+              <g id="trail-ease">
+                <circle cx="96" cy="180" r="6" fill="#818CF8" />
+                <circle cx="132" cy="180" r="6" fill="#818CF8" />
+                <circle cx="215" cy="180" r="6" fill="#818CF8" />
+                <circle cx="370" cy="180" r="6" fill="#818CF8" />
+                <circle cx="525" cy="180" r="6" fill="#818CF8" />
+                <circle cx="608" cy="180" r="6" fill="#818CF8" />
+                <circle cx="644" cy="180" r="6" fill="#818CF8" />
+              </g>
+              <g id="tween-puck">
+                <circle cx="0" cy="0" r="34" fill="#E5904D" stroke="#181B22" stroke-width="5" />
+              </g>
+            </svg>
+            <span id="stage-sub" class="stage-caption">Lineal: velocidad constante en cada fotograma.</span>
+          </div>
+
+          <aside class="ease-panel">
+            <span class="ease-title">INTERPOLACIÓN · CURVA EASE</span>
+            <div class="preset-row">
+              <span id="btn-lin" class="preset-btn">Lineal</span>
+              <span id="btn-io" class="preset-btn">In-Out</span>
+            </div>
+            <div class="graph-box">
+              <svg viewBox="0 0 280 280" width="260" height="260" fill="none">
+                <rect x="24" y="24" width="232" height="232" rx="8" stroke="rgba(255,255,255,0.12)" />
+                <line x1="24" y1="256" x2="256" y2="24" stroke="rgba(255,255,255,0.14)" stroke-dasharray="5 5" />
+                <path id="ease-curve" d="M 24 256 C 82 198, 198 82, 256 24" stroke="#818CF8" stroke-width="4" stroke-linecap="round" />
+                <line id="arm-1" x1="24" y1="256" x2="82" y2="198" stroke="#666E7F" stroke-width="2" />
+                <line id="arm-2" x1="256" y1="24" x2="198" y2="82" stroke="#666E7F" stroke-width="2" />
+                <circle id="dot-p1" cx="82" cy="198" r="8" fill="#E5904D" />
+                <circle id="dot-p2" cx="198" cy="82" r="8" fill="#E5904D" />
+              </svg>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="timeline-strip">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9ca3b2;">Personaje</span>
+          <div class="tween-track">
+            <span class="kf-dot"></span>
+            <span class="tween-arrow"></span>
+            <span class="kf-dot"></span>
+            <div id="tl-head" class="tl-head"></div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const badge = document.getElementById("mode-badge");
+      const sub = document.getElementById("stage-sub");
+      const easeCurve = document.getElementById("ease-curve");
+      const arm1 = document.getElementById("arm-1");
+      const arm2 = document.getElementById("arm-2");
+      const dot1 = document.getElementById("dot-p1");
+      const dot2 = document.getElementById("dot-p2");
+
+      const cState = { p1x: 82, p1y: 198, p2x: 198, p2y: 82 };
+      const updateCurve = () => {
+        easeCurve.setAttribute(
+          "d",
+          `M 24 256 C ${cState.p1x.toFixed(1)} ${cState.p1y.toFixed(1)}, ${cState.p2x.toFixed(1)} ${cState.p2y.toFixed(1)}, 256 24`,
+        );
+        arm1.setAttribute("x2", cState.p1x.toFixed(1));
+        arm1.setAttribute("y2", cState.p1y.toFixed(1));
+        dot1.setAttribute("cx", cState.p1x.toFixed(1));
+        dot1.setAttribute("cy", cState.p1y.toFixed(1));
+        arm2.setAttribute("x2", cState.p2x.toFixed(1));
+        arm2.setAttribute("y2", cState.p2y.toFixed(1));
+        dot2.setAttribute("cx", cState.p2x.toFixed(1));
+        dot2.setAttribute("cy", cState.p2y.toFixed(1));
+      };
+
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#trail-ease", { opacity: 0 }, 0);
+      tl.set("#tween-puck", { x: 80, y: 180 }, 0);
+      tl.fromTo("#btn-lin", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2" }, { borderColor: "#818cf8", color: "#e7e9ee", duration: 0.2 }, 0);
+
+      // Pasada 1: Lineal (0.3 -> 3.6s)
+      tl.to("#tween-puck", { x: 660, duration: 3.1, ease: "none" }, 0.35);
+      tl.to("#tl-head", { x: 960, duration: 3.1, ease: "none" }, 0.35);
+
+      // Cambio a Ease In-Out (3.8 -> 5.0s)
+      tl.to("#btn-lin", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2", duration: 0.2 }, 3.8);
+      tl.to("#btn-io", { borderColor: "#818cf8", color: "#e7e9ee", duration: 0.2 }, 3.8);
+      tl.to("#trail-linear", { opacity: 0.18, duration: 0.3 }, 3.8);
+      tl.to("#trail-ease", { opacity: 1, duration: 0.4 }, 4.0);
+      tl.call(() => {
+        badge.textContent = "Modo: Ease In-Out";
+        sub.textContent = "In-Out: arranca suave, acelera en el centro y frena al llegar.";
+      }, null, 3.9);
+
+      tl.to(cState, {
+        p1x: 150,
+        p1y: 256,
+        p2x: 130,
+        p2y: 24,
+        duration: 1.0,
+        ease: "power2.inOut",
+        onUpdate: updateCurve,
+      }, 3.9);
+
+      tl.set("#tween-puck", { x: 80 }, 5.0);
+      tl.set("#tl-head", { x: 0 }, 5.0);
+
+      // Pasada 2: Ease In-Out (5.2 -> 8.6s)
+      tl.to("#tween-puck", { x: 660, duration: 3.2, ease: "power3.inOut" }, 5.2);
+      tl.to("#tl-head", { x: 960, duration: 3.2, ease: "none" }, 5.2);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

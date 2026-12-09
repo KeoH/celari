@@ -555,3 +555,82 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn paint_bucket_resolves_nearly_closed_pencil_loop() {
+    use celari_vector::{GapCloseSize, PaintBucketAction, resolve_paint_bucket};
+
+    // Open loop drawn with a 10px gap between start (100,100) and end (100,110).
+    let mut path = BezPath::new();
+    path.move_to((100.0, 100.0));
+    path.line_to((220.0, 100.0));
+    path.line_to((220.0, 220.0));
+    path.line_to((100.0, 220.0));
+    path.line_to((100.0, 110.0));
+
+    let shape = make_shape(path, None, Some(black_stroke(3.0)));
+    let shape_id = shape.id;
+    let groups = vec![VectorGroup {
+        id: ElementId::new(),
+        shapes: vec![shape],
+        transform: Transform2D::IDENTITY,
+    }];
+
+    // With GapCloseSize::None (2.5px) the 10px gap stays open.
+    assert!(resolve_paint_bucket(&groups, Point::new(160.0, 160.0), GapCloseSize::None).is_none());
+
+    // With GapCloseSize::Small (18px) it closes and fills the shape in place.
+    match resolve_paint_bucket(&groups, Point::new(160.0, 160.0), GapCloseSize::Small) {
+        Some(PaintBucketAction::CloseAndFillShape {
+            hit,
+            closed_local_path,
+        }) => {
+            assert_eq!(hit.shape_id, shape_id);
+            assert!(closed_local_path.elements().iter().any(|e| matches!(e, kurbo::PathEl::ClosePath)));
+        }
+        other => panic!("expected CloseAndFillShape, got {other:?}"),
+    }
+}
+
+#[test]
+fn paint_bucket_flood_fills_multi_stroke_enclosed_region_and_bridges_gaps() {
+    use celari_vector::{GapCloseSize, PaintBucketAction, resolve_paint_bucket};
+    use kurbo::Shape;
+
+    // Four separate line strokes forming a 200x200 box with a 12px gap at the top-right corner.
+    let lines = [
+        line_path(Point::new(100.0, 100.0), Point::new(288.0, 100.0)).unwrap(),
+        line_path(Point::new(300.0, 100.0), Point::new(300.0, 300.0)).unwrap(),
+        line_path(Point::new(300.0, 300.0), Point::new(100.0, 300.0)).unwrap(),
+        line_path(Point::new(100.0, 300.0), Point::new(100.0, 100.0)).unwrap(),
+    ];
+    let groups: Vec<VectorGroup> = lines
+        .into_iter()
+        .map(|p| VectorGroup {
+            id: ElementId::new(),
+            shapes: vec![make_shape(p, None, Some(black_stroke(3.0)))],
+            transform: Transform2D::IDENTITY,
+        })
+        .collect();
+
+    // Without gap closing, flood fill leaks through the 12px corner gap -> None.
+    assert!(resolve_paint_bucket(&groups, Point::new(200.0, 200.0), GapCloseSize::None).is_none());
+
+    // With Small gap closing, it bridges the 12px gap and returns a closed region covering ~200x200.
+    match resolve_paint_bucket(&groups, Point::new(200.0, 200.0), GapCloseSize::Small) {
+        Some(PaintBucketAction::CreateFillRegion {
+            world_path,
+            insert_index,
+        }) => {
+            assert_eq!(insert_index, 0);
+            let bb = world_path.bounding_box();
+            assert!(bb.contains(Point::new(200.0, 200.0)));
+            assert!(bb.width() > 180.0 && bb.width() < 210.0, "width={}", bb.width());
+            assert!(bb.height() > 180.0 && bb.height() < 210.0, "height={}", bb.height());
+        }
+        other => panic!("expected CreateFillRegion, got {other:?}"),
+    }
+
+    // Clicking outside the box returns None.
+    assert!(resolve_paint_bucket(&groups, Point::new(50.0, 50.0), GapCloseSize::Large).is_none());
+}

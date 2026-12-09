@@ -1,0 +1,89 @@
+---
+title: Conociendo la interfaz
+description: Recorre las cinco áreas principales de Celari Studio, domina el zoom y paneo, cambia entre temas y activa el Modo Enfoque.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import Kbd from '../../../components/Kbd.astro';
+import interfazGeneral from '../../../assets/screenshots/01-interfaz-general.png';
+import modoClaro from '../../../assets/screenshots/02-modo-claro.png';
+import modoEnfoque from '../../../assets/screenshots/03-modo-enfoque.png';
+
+La interfaz de **Celari Studio** está diseñada alrededor de una regla clara: **el escenario es el protagonista**. Los paneles usan contrastes suaves, divisores finos de `1 px` y un único acento cálido para señalar la herramienta activa, el cabezal de reproducción y el botón de exportación.
+
+<Screenshot
+  src={interfazGeneral}
+  alt="Áreas principales de la interfaz de Celari Studio en tema Grafito Suave"
+  caption="Distribución predeterminada del espacio de trabajo: barra superior, barra de herramientas, escenario central, inspector unificado y línea de tiempo."
+  annotations={[
+    {
+      num: 1,
+      label: 'Barra superior integrada',
+      desc: 'Menús clásicos (Archivo, Editar, Ver, Configuración), botones rápidos de Deshacer/Rehacer, título arrastrable, controles de visibilidad de paneles (izquierdo, inferior y derecho), botón Exportar y controles de ventana.',
+    },
+    {
+      num: 2,
+      label: 'Barra de herramientas (52 px)',
+      desc: 'Columna fija dividida en Selección/Transformación (V, A, Q) arriba y Creación/Edición (Y, B, N, O, R, K, E) abajo.',
+    },
+    {
+      num: 3,
+      label: 'Escenario (Stage)',
+      desc: 'Lienzo vectorial centrado sobre un fondo neutro (pasteboard) que permite dibujar o colocar elementos fuera de cámara.',
+    },
+    {
+      num: 4,
+      label: 'Inspector unificado (264 px)',
+      desc: 'Alterna entre Propiedades (contextuales según selección y herramienta) y Biblioteca (Swatches, Símbolos, Audio e Imágenes).',
+    },
+    {
+      num: 5,
+      label: 'Línea de Tiempo acoplable',
+      desc: 'Controles de reproducción, contador de fotogramas/segundos, pila de capas en orden Z invertido y cuadrícula de fotogramas.',
+    },
+  ]}
+/>
+
+## Navegación sobre el Escenario (Zoom y Paneo)
+
+- **Zoom centrado en el cursor**: gira la rueda del ratón (o haz gesto *pinch*) sobre el escenario para acercar o alejar manteniendo fijo el punto bajo el puntero.
+- **Botones de zoom de la barra superior**: usa `-`, `+`, haz clic en el porcentaje (ej. `50%`) para restablecer al **100%**, o pulsa **Ajustar** para encuadrar todo el escenario en la vista actual.
+- **Paneo temporal**: mantén pulsada la tecla <Kbd keys={['Espacio']} /> y arrastra con el botón izquierdo, o arrastra directamente con el **botón central del ratón**.
+
+<Aside type="caution">
+  A diferencia de algunos reproductores multimedia, <Kbd keys={['Espacio']} /> está reservado exclusivamente para **mover el lienzo (paneo)**. Para reproducir o pausar la animación, pulsa <Kbd keys={['Enter']} />.
+</Aside>
+
+## Menú superior y visibilidad de paneles
+
+La ventana sin bordes integra una barra de menús compacta junto con botones rápidos de diseño:
+
+- **Archivo**: Nuevo proyecto, Abrir, Guardar, Guardar como, Importar audio, Importar imagen, Exportar y Salir.
+- **Editar**: Deshacer, Rehacer, Eliminar selección, Convertir en Símbolo (<Kbd keys={['F8']} />) e inserción/eliminación de fotogramas (`F5`, `Shift+F5`, `F6`, `F7`).
+- **Ver**: Mostrar u ocultar de forma independiente **Herramientas**, **Propiedades**, **Biblioteca** y **Línea de Tiempo**, **Restablecer diseño**, controles de zoom (`+`, `-`, `100%`, **Ajustar escenario**), Papel Cebolla y Modo Enfoque.
+- **Configuración**: cambio rápido de tema de interfaz y ventana de **Preferencias...**.
+
+En la parte derecha de la barra superior también tienes tres interruptores monocromos para alternar al instante la barra de herramientas izquierda, la línea de tiempo inferior y el inspector derecho.
+
+## Temas visuales de la aplicación
+
+Por defecto, Celari Studio abre en **Grafito Suave** (oscuro de baja fatiga visual, sin negro puro). Si trabajas en entornos muy iluminados, puedes cambiar entre **Grafito Suave** y **Modo Claro Neutro** desde **Configuración → Tema de interfaz** (o en **Configuración → Preferencias...**).
+
+<Screenshot
+  src={modoClaro}
+  alt="Celari Studio con el tema Modo Claro Neutro activado"
+  caption="Modo Claro Neutro: ideal para trabajar con luz diurna intensa manteniendo exactamente la misma jerarquía visual."
+/>
+
+## Modo Enfoque y paneles acoplables
+
+Cuando necesites concentrarte únicamente en el dibujo cuadro a cuadro, pulsa <Kbd keys={['Tab']} /> (o el botón **Enfoque** en la barra superior). El Modo Enfoque oculta al instante la barra de herramientas izquierda y el inspector derecho, maximizando el espacio del Escenario y la Línea de Tiempo.
+
+<Screenshot
+  src={modoEnfoque}
+  alt="Celari Studio en Modo Enfoque con paneles laterales ocultos"
+  caption="Modo Enfoque activado con Tab: solo quedan visibles la barra superior, el Escenario y la Línea de Tiempo."
+/>
+
+Además, tanto **Escenario** como **Línea de Tiempo** son pestañas acoplables (`egui_dock`): puedes arrastrar la pestaña **Línea de Tiempo** hacia el borde superior del área central si prefieres la disposición clásica sobre el escenario.

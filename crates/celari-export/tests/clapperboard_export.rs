@@ -9,7 +9,8 @@ use std::sync::atomic::AtomicU64;
 use celari_audio::{AudioSource, RamAudioSource};
 use celari_export::{
     ExportBackend, ExportCancel, ExportConfig, ExportError, ExportInputs, ExportPhase,
-    ExportResolution, FfmpegSidecarBackend, ImageSequenceAudioBackend, VideoFormat, WavBitDepth,
+    ExportResolution, FfmpegSidecarBackend, ImageSequenceAudioBackend, SinglePngBackend,
+    VideoFormat, WavBitDepth,
 };
 use celari_model::elements::{
     AudioClipPlacement, AudioKeyframeContent, AudioSyncMode, DisplayElement, FillRule, FillStyle,
@@ -707,4 +708,65 @@ fn config_validation_rejects_invalid_ranges_scales_and_odd_video_dims() {
             Err(ExportError::InvalidConfig(_))
         ));
     }
+}
+
+#[test]
+fn single_png_exports_transparent_and_opaque_frames() {
+    let (project, audio_assets) = build_clapperboard_project();
+    let inputs = ExportInputs::new(&project, &audio_assets);
+    let temp = TempTestDir::new("single_png");
+
+    // 1. Transparent background on non-flash frame 1 (straight-alpha RGBA).
+    let transparent_path = temp.path.join("frame_transparent.png");
+    let cfg_transparent = ExportConfig {
+        output_path: transparent_path.clone(),
+        frame_range: Some(1..2),
+        resolution: ExportResolution::Scale(1.0),
+        transparent_background: true,
+        prefer_gpu: false,
+        ..ExportConfig::default()
+    };
+    let report = SinglePngBackend::new()
+        .export(&inputs, &cfg_transparent, None, &mut |_| {})
+        .expect("single transparent PNG export");
+    assert_eq!(report.frames_exported, 1);
+    assert_eq!(report.generated_files, vec![transparent_path.clone()]);
+    assert_eq!(report.audio_samples_written, 0);
+    assert!(report.audio_path.is_none());
+
+    let (w, h, rgba) = decode_png_rgba8(&transparent_path);
+    assert_eq!((w, h), (160, 120));
+    assert_eq!(pixel_at(&rgba, w, 100, 80), [0, 0, 0, 0]);
+    let semi_px = pixel_at(&rgba, w, 40, 40);
+    assert!(
+        (semi_px[0] as i16 - 200).abs() <= 2
+            && (semi_px[1] as i16 - 100).abs() <= 2
+            && (semi_px[2] as i16 - 50).abs() <= 2
+            && (semi_px[3] as i16 - 128).abs() <= 1,
+        "expected straight-alpha RGBA near [200, 100, 50, 128], got {semi_px:?}"
+    );
+
+    // 2. Opaque background at 2x scale on non-flash frame 1.
+    let opaque_path = temp.path.join("frame_opaque_2x.png");
+    let cfg_opaque = ExportConfig {
+        output_path: opaque_path.clone(),
+        frame_range: Some(1..2),
+        resolution: ExportResolution::Scale(2.0),
+        transparent_background: false,
+        prefer_gpu: false,
+        ..ExportConfig::default()
+    };
+    let report_opaque = SinglePngBackend::new()
+        .export(&inputs, &cfg_opaque, None, &mut |_| {})
+        .expect("single opaque 2x PNG export");
+    assert_eq!((report_opaque.width, report_opaque.height), (320, 240));
+    let (w2, h2, rgba2) = decode_png_rgba8(&opaque_path);
+    assert_eq!((w2, h2), (320, 240));
+    assert_eq!(pixel_at(&rgba2, w2, 240, 180), [16, 20, 28, 255]);
+
+    // 3. Cancellation aborts cleanly.
+    let cancel = ExportCancel::new();
+    cancel.cancel();
+    let res = SinglePngBackend::new().export(&inputs, &cfg_transparent, Some(&cancel), &mut |_| {});
+    assert!(matches!(res, Err(ExportError::Cancelled)));
 }

@@ -11,8 +11,8 @@ use crate::elements::Symbol;
 use crate::error::ModelError;
 use crate::ids::{AudioAssetId, BitmapAssetId, ColorSwatchId, SceneId, SymbolId};
 use crate::project::{
-    AudioAssetMeta, BitmapAssetMeta, ColorSwatch, Library, LibraryFolder, Project, ProjectMetadata,
-    Scene, StageSettings,
+    AudioAssetMeta, BitmapAssetMeta, ColorSwatch, ExternalLibraryRef, Library, LibraryFolder,
+    Project, ProjectMetadata, Scene, StageSettings,
 };
 
 /// In-memory raw byte store for embedded audio and bitmap assets.
@@ -57,6 +57,8 @@ struct LibraryManifest {
     bitmap_assets: HashMap<BitmapAssetId, BitmapAssetMeta>,
     swatches: HashMap<ColorSwatchId, ColorSwatch>,
     folders: Vec<LibraryFolder>,
+    #[serde(default)]
+    external_libraries: Vec<ExternalLibraryRef>,
 }
 
 /// Computes the temporary path `<path>.clr.tmp` (or `<stem>.clr.tmp` if ending in `.clr`).
@@ -160,6 +162,7 @@ fn write_clr_zip(path: &Path, project: &Project, assets: &AssetStore) -> Result<
         bitmap_assets: project.library.bitmap_assets.clone(),
         swatches: project.library.swatches.clone(),
         folders: project.library.folders.clone(),
+        external_libraries: project.library.external_libraries.clone(),
     };
     zip.start_file("library.json", deflate_opts)?;
     serde_json::to_writer(&mut zip, &library_manifest)?;
@@ -252,6 +255,7 @@ pub fn load_project(path: &Path) -> Result<(Project, AssetStore), ModelError> {
             bitmap_assets: lib_manifest.bitmap_assets,
             swatches: lib_manifest.swatches,
             folders: lib_manifest.folders,
+            external_libraries: lib_manifest.external_libraries,
         },
         scenes,
     };
@@ -285,6 +289,71 @@ pub fn write_recovery_snapshot(
     let target = recovery_dir.join(format!("{stem}_recovery.clr"));
     save_project(&target, project, assets)?;
     Ok(target)
+}
+
+/// Saves only the project's [`Library`] (symbols, swatches, bitmaps, audio, folders) into a
+/// standalone master library `.clrlib` (or `.clr`) archive with a single lightweight blank scene.
+pub fn save_library_master(
+    path: &Path,
+    project: &Project,
+    assets: &AssetStore,
+) -> Result<(), ModelError> {
+    let master_project = Project {
+        format_version: Project::CURRENT_FORMAT_VERSION,
+        metadata: project.metadata.clone(),
+        settings: project.settings.clone(),
+        library: project.library.clone(),
+        scenes: vec![Scene::new_default("Library Master")],
+    };
+    save_project(path, &master_project, assets)
+}
+
+/// Computes a portable relative path from `project_file`'s parent directory to `library_file`
+/// when possible, falling back to the absolute path.
+pub fn make_relative_library_path(project_file: Option<&Path>, library_file: &Path) -> String {
+    let abs_lib = std::fs::canonicalize(library_file).unwrap_or_else(|_| library_file.to_path_buf());
+    if let Some(proj_dir) = project_file.and_then(|p| p.parent()) {
+        let abs_dir = std::fs::canonicalize(proj_dir).unwrap_or_else(|_| proj_dir.to_path_buf());
+        if let Some(rel) = relative_path_between(&abs_dir, &abs_lib) {
+            return rel.to_string_lossy().replace('\\', "/");
+        }
+    }
+    abs_lib.to_string_lossy().replace('\\', "/")
+}
+
+/// Resolves a stored external library path (relative to `project_file`'s parent directory, or absolute).
+pub fn resolve_library_path(project_file: Option<&Path>, stored_path: &str) -> PathBuf {
+    let p = PathBuf::from(stored_path);
+    if p.is_absolute() {
+        return p;
+    }
+    if let Some(proj_dir) = project_file.and_then(|pf| pf.parent()) {
+        return proj_dir.join(&p);
+    }
+    p
+}
+
+fn relative_path_between(base_dir: &Path, target: &Path) -> Option<PathBuf> {
+    let base_comps: Vec<_> = base_dir.components().collect();
+    let target_comps: Vec<_> = target.components().collect();
+    if base_comps.is_empty() || target_comps.is_empty() || base_comps[0] != target_comps[0] {
+        return None;
+    }
+    let mut common = 0usize;
+    while common < base_comps.len()
+        && common < target_comps.len()
+        && base_comps[common] == target_comps[common]
+    {
+        common += 1;
+    }
+    let mut out = PathBuf::new();
+    for _ in common..base_comps.len() {
+        out.push("..");
+    }
+    for comp in &target_comps[common..] {
+        out.push(comp.as_os_str());
+    }
+    Some(out)
 }
 
 fn read_json_entry<T: for<'de> Deserialize<'de>>(

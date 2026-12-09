@@ -784,6 +784,7 @@ dependencies = [
  "egui_dock",
  "kurbo",
  "peniko",
+ "png",
  "rfd",
  "thiserror 2.0.21",
  "tracing",
@@ -802,6 +803,28 @@ dependencies = [
  "symphonia",
  "thiserror 2.0.21",
  "tracing",
+]
+
+[[package]]
+name = "celari-cli"
+version = "0.1.0"
+dependencies = [
+ "celari-audio",
+ "celari-export",
+ "celari-model",
+ "celari-render",
+ "celari-timeline",
+ "celari-vector",
+ "image",
+ "kurbo",
+ "peniko",
+ "png",
+ "rayon",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]

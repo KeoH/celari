@@ -18,6 +18,9 @@ pub use elements::*;
 pub use error::ModelError;
 pub use eval_types::*;
 pub use ids::*;
-pub use io::{AssetStore, load_project, save_project, write_recovery_snapshot};
+pub use io::{
+    AssetStore, load_project, make_relative_library_path, resolve_library_path,
+    save_library_master, save_project, write_recovery_snapshot,
+};
 pub use project::*;
 pub use timeline::*;

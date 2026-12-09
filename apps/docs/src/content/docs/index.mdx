@@ -1,0 +1,77 @@
+---
+title: Celari Studio — Manual de Usuario
+description: Aprende a dibujar, animar cuadro a cuadro o con Classic Tween, sincronizar audio y exportar animaciones vectoriales 2D con Celari Studio.
+template: splash
+hero:
+  tagline: Editor de animación vectorial 2D en Rust, con ergonomía clásica de estudio, renderizado GPU/CPU de alta precisión y sincronización de audio al sample.
+  actions:
+    - text: Primeros pasos
+      link: /primeros-pasos/instalacion-y-primer-proyecto/
+      icon: right-arrow
+      variant: primary
+    - text: Explorar tutoriales
+      link: /tutoriales/dibujo-vectorial-y-curvas/
+      icon: open-book
+      variant: secondary
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Screenshot from '../../components/Screenshot.astro';
+import interfazGeneral from '../../assets/screenshots/01-interfaz-general.png';
+
+<Screenshot
+  src={interfazGeneral}
+  alt="Espacio de trabajo completo de Celari Studio en modo Grafito Suave"
+  caption="Celari Studio con una escena multicapa, animación interpolada y pista de audio cargada."
+  priority={true}
+/>
+
+## Qué aprenderás en esta guía
+
+<CardGrid>
+  <Card title="Dibujo y curvado directo" icon="pencil">
+    Traza formas con Lápiz estabilizado, Pincel caligráfico y primitivas, o dobla cualquier borde vectorial arrastrándolo directamente con la herramienta Selección.
+  </Card>
+  <Card title="Animación fluida y Papel Cebolla" icon="rocket">
+    Alterna entre animación cuadro a cuadro con fantasmas anteriores/posteriores e interpolaciones Classic Tween con editor visual de curvas Bézier.
+  </Card>
+  <Card title="Símbolos, Swatches y Audio" icon="puzzle">
+    Convierte selecciones en Símbolos reutilizables, vincula colores globales desde la Biblioteca y sincroniza la reproducción con ondas de audio reales.
+  </Card>
+  <Card title="Exportación limpia" icon="external">
+    Renderiza en segundo plano imágenes PNG individuales, secuencias PNG con canal alfa y mezcla WAV, o codifica directamente a MP4 (H.264) y WebM (VP9) en hasta 4x.
+  </Card>
+  <Card title="CLI Headless e IA (MCP)" icon="laptop">
+    Crea, valida, inspecciona con hojas de contacto y exporta proyectos `.clr` sin GPU mediante `celari-cli` y su servidor MCP integrado para agentes de IA.
+  </Card>
+</CardGrid>
+
+## Rutas recomendadas
+
+<CardGrid>
+  <LinkCard
+    title="1. Instalación y primer proyecto"
+    description="Compila o inicia Celari Studio, instala el lanzador de escritorio y configura dimensiones y FPS del escenario."
+    href="/primeros-pasos/instalacion-y-primer-proyecto/"
+  />
+  <LinkCard
+    title="2. Conociendo la interfaz"
+    description="Recorre la barra superior integrada, los paneles acoplables independientes, el zoom/paneo y el Modo Enfoque."
+    href="/primeros-pasos/conociendo-la-interfaz/"
+  />
+  <LinkCard
+    title="3. Tu primera animación cuadro a cuadro"
+    description="Tutorial paso a paso animando una pelota rebotando con F6, F7 y Papel Cebolla."
+    href="/tutoriales/animacion-cuadro-a-cuadro-y-papel-cebolla/"
+  />
+  <LinkCard
+    title="4. CLI Headless y Servidor MCP (IA)"
+    description="Conecta agentes de IA o automatiza renders deterministas y exportaciones desde la terminal con celari-cli."
+    href="/referencia/cli-headless-y-mcp/"
+  />
+  <LinkCard
+    title="5. Referencia de atajos"
+    description="Consulta el mapa completo de atajos compatibles con el flujo clásico de animación 2D."
+    href="/referencia/atajos-de-teclado/"
+  />
+</CardGrid>

@@ -5,13 +5,14 @@ use std::collections::HashSet;
 use celari_model::{
     AddElementCommand, ColorRef, ColorRgba8, CommandHistory, DisplayElement, ElementId, FillRule,
     FillStyle, LayerId, PathElement, Project, ReplaceKeyframeElementsCommand, SceneId,
-    SerializableBezPath, StrokeCap, StrokeJoin, StrokeStyle, Transform2D,
+    SerializableBezPath, StrokeCap, StrokeJoin, StrokeStyle, SymbolId, SymbolPlayback, Transform2D,
     UpdateElementTransformCommand, UpdateShapeStyleCommand, VectorGroup, VectorShape,
 };
 use celari_vector::{
-    BrushConfig, BrushSample, CurveDragOptions, EdgeHit, EraserMode, EraserStroke, MarqueeMode,
-    SpatialIndex, StabilizerConfig, StrokeStabilizer, deform_path_segment, ellipse_in_rect,
-    erase_stroke_from_groups, expand_brush_stroke, find_fill_target, line_path, rect_path,
+    BrushConfig, BrushSample, CurveDragOptions, EdgeHit, EraserMode, EraserStroke, GapCloseSize,
+    MarqueeMode, PaintBucketAction, SpatialIndex, StabilizerConfig, StrokeStabilizer,
+    deform_path_segment, ellipse_in_rect, erase_stroke_from_groups, expand_brush_stroke,
+    line_path, rect_path, resolve_paint_bucket,
 };
 use kurbo::{Affine, BezPath, PathEl, Point, Rect, Shape, Vec2};
 
@@ -32,6 +33,9 @@ pub struct ToolSettings {
     pub rect_corner_radius: f64,
     pub eraser_mode: EraserMode,
     pub eraser_radius: f64,
+    pub gap_close: GapCloseSize,
+    pub auto_close_pencil: bool,
+    pub pencil_close_distance: f64,
 }
 
 impl Default for ToolSettings {
@@ -49,6 +53,9 @@ impl Default for ToolSettings {
             rect_corner_radius: 0.0,
             eraser_mode: EraserMode::Normal,
             eraser_radius: 14.0,
+            gap_close: GapCloseSize::Small,
+            auto_close_pencil: true,
+            pencil_close_distance: 18.0,
         }
     }
 }
@@ -126,6 +133,7 @@ pub struct ToolOverlayData {
     pub hovered_edge: Option<EdgeHit>,
     pub marquee_rect: Option<Rect>,
     pub live_stroke_points: Vec<Point>,
+    pub live_pencil_close_snap: Option<Point>,
     pub live_preview_path: Option<BezPath>,
     pub live_preview_filled: bool,
     pub live_eraser_points: Vec<Point>,
@@ -177,6 +185,9 @@ enum ActiveDrag {
     },
     Pencil {
         stabilizer: StrokeStabilizer,
+        start_world: Point,
+        last_raw: Point,
+        sample_count: usize,
     },
     Brush {
         samples: Vec<BrushSample>,
@@ -234,6 +245,29 @@ impl ToolController {
         self.selected_ids.push(id);
     }
 
+    pub fn select_all(&mut self, project: &Project, scene_idx: usize, layer_idx: usize, frame: u32) {
+        self.selected_ids.clear();
+        if let Some(elements) = active_elements(project, scene_idx, layer_idx, frame) {
+            self.selected_ids.extend(elements.iter().map(|e| e.id()));
+        }
+    }
+
+    /// Hit-tests the topmost element at `world_pt` without starting a drag (used for right-click context menu).
+    pub fn hit_test_at(
+        &self,
+        world_pt: Point,
+        tolerance_world: f64,
+        project: &Project,
+        scene_idx: usize,
+        layer_idx: usize,
+        frame: u32,
+    ) -> Option<ElementId> {
+        let elements = active_elements(project, scene_idx, layer_idx, frame)?;
+        let groups = collect_groups(elements);
+        let index = SpatialIndex::build(&groups);
+        hit_test_any_element(elements, &index, project, world_pt, tolerance_world)
+    }
+
     /// Cancels any active drag and restores temporary mutations on `project`.
     pub fn cancel_drag(
         &mut self,
@@ -279,6 +313,7 @@ impl ToolController {
     }
 
     /// Handles pointer press in Stage world coordinates.
+    /// Returns `true` if the project was immediately mutated (e.g. Paint Bucket click).
     #[allow(clippy::too_many_arguments)]
     pub fn on_pointer_down(
         &mut self,
@@ -291,13 +326,13 @@ impl ToolController {
         layer_idx: usize,
         frame: u32,
         now_secs: f64,
-    ) {
+    ) -> bool {
         self.drag = None;
         let Some((scene_id, layer_id, locked)) = layer_ids(project, scene_idx, layer_idx) else {
-            return;
+            return false;
         };
         if locked {
-            return;
+            return false;
         }
 
         match self.active_tool {
@@ -326,11 +361,12 @@ impl ToolController {
                         original_local_path: shape.path.to_kurbo(),
                         inv_linear,
                     });
-                    return;
+                    return false;
                 }
 
                 // Otherwise hit-test filled/stroked objects or symbol/bitmap instances.
-                let hit_id = hit_test_any_element(&elements, &index, world_pt, tolerance_world);
+                let hit_id =
+                    hit_test_any_element(&elements, &index, project, world_pt, tolerance_world);
                 if let Some(id) = hit_id {
                     if shift {
                         if let Some(pos) = self.selected_ids.iter().position(|x| *x == id) {
@@ -381,12 +417,14 @@ impl ToolController {
                         initial_elements: shape.path.elements.clone(),
                         inv_affine,
                     });
-                    return;
+                    return false;
                 }
 
                 let groups = collect_groups(&elements);
                 let index = SpatialIndex::build(&groups);
-                if let Some(id) = hit_test_any_element(&elements, &index, world_pt, tolerance_world) {
+                if let Some(id) =
+                    hit_test_any_element(&elements, &index, project, world_pt, tolerance_world)
+                {
                     self.select_only(id);
                 } else if !shift {
                     self.clear_selection();
@@ -400,7 +438,7 @@ impl ToolController {
                     && let Some(el) = elements.iter().find(|e| e.id() == primary_id)
                     && let Some(transform) = el.transform().copied()
                 {
-                    let local_bbox = element_local_bbox(el);
+                    let local_bbox = element_local_bbox(el, project);
                     if let Some(handle) =
                         hit_test_transform_handles(transform, local_bbox, world_pt, tolerance_world)
                     {
@@ -411,18 +449,20 @@ impl ToolController {
                             local_bbox,
                             start_world: world_pt,
                         });
-                        return;
+                        return false;
                     }
                 }
 
                 let groups = collect_groups(&elements);
                 let index = SpatialIndex::build(&groups);
-                if let Some(id) = hit_test_any_element(&elements, &index, world_pt, tolerance_world) {
+                if let Some(id) =
+                    hit_test_any_element(&elements, &index, project, world_pt, tolerance_world)
+                {
                     self.select_only(id);
                     if let Some(el) = elements.iter().find(|e| e.id() == id)
                         && let Some(transform) = el.transform().copied()
                     {
-                        let local_bbox = element_local_bbox(el);
+                        let local_bbox = element_local_bbox(el, project);
                         self.drag = Some(ActiveDrag::FreeTransform {
                             element_id: id,
                             handle: TransformHandle::Body,
@@ -438,7 +478,12 @@ impl ToolController {
             ToolKind::Pencil => {
                 let mut stabilizer = StrokeStabilizer::new(self.settings.pencil_config);
                 stabilizer.push(world_pt.x, world_pt.y);
-                self.drag = Some(ActiveDrag::Pencil { stabilizer });
+                self.drag = Some(ActiveDrag::Pencil {
+                    stabilizer,
+                    start_world: world_pt,
+                    last_raw: world_pt,
+                    sample_count: 1,
+                });
             }
             ToolKind::Brush => {
                 self.drag = Some(ActiveDrag::Brush {
@@ -472,13 +517,23 @@ impl ToolController {
                 });
             }
             ToolKind::PaintBucket => {
-                if let Some(elements) = active_elements(project, scene_idx, layer_idx, frame) {
-                    let groups = collect_groups(elements);
-                    if let Some(hit) = find_fill_target(&groups, world_pt) {
+                let Some(elements) =
+                    active_elements(project, scene_idx, layer_idx, frame).map(|e| e.to_vec())
+                else {
+                    return false;
+                };
+                let groups = collect_groups(&elements);
+                let Some(action) =
+                    resolve_paint_bucket(&groups, world_pt, self.settings.gap_close)
+                else {
+                    return false;
+                };
+                let new_fill = Some(FillStyle::Solid(self.settings.fill_color));
+                match action {
+                    PaintBucketAction::RecolorShape(hit) => {
                         let existing_stroke = groups[hit.group_index].shapes[hit.shape_index]
                             .stroke
                             .clone();
-                        let new_fill = Some(FillStyle::Solid(self.settings.fill_color));
                         let cmd = UpdateShapeStyleCommand::new(
                             scene_id,
                             layer_id,
@@ -488,8 +543,54 @@ impl ToolController {
                             new_fill,
                             existing_stroke,
                         );
-                        let _ = history.execute(Box::new(cmd), project);
-                        self.select_only(hit.group_id);
+                        if history.execute(Box::new(cmd), project).is_ok() {
+                            self.select_only(hit.group_id);
+                            return true;
+                        }
+                    }
+                    PaintBucketAction::CloseAndFillShape {
+                        hit,
+                        closed_local_path,
+                    } => {
+                        let mut updated = elements;
+                        if let Some(shape) = find_shape_mut(&mut updated, hit.group_id, hit.shape_id)
+                        {
+                            shape.path = SerializableBezPath::from(&closed_local_path);
+                            shape.fill = new_fill;
+                        }
+                        let cmd =
+                            ReplaceKeyframeElementsCommand::new(scene_id, layer_id, frame, updated);
+                        if history.execute(Box::new(cmd), project).is_ok() {
+                            self.select_only(hit.group_id);
+                            return true;
+                        }
+                    }
+                    PaintBucketAction::CreateFillRegion {
+                        world_path,
+                        insert_index,
+                    } => {
+                        let fill_shape = VectorShape {
+                            id: ElementId::new(),
+                            path: SerializableBezPath::from(&world_path),
+                            fill: new_fill,
+                            stroke: None,
+                            fill_rule: FillRule::EvenOdd,
+                        };
+                        let fill_group = VectorGroup {
+                            id: ElementId::new(),
+                            shapes: vec![fill_shape],
+                            transform: Transform2D::IDENTITY,
+                        };
+                        let fill_group_id = fill_group.id;
+                        let mut updated = elements;
+                        let pos = insert_index.min(updated.len());
+                        updated.insert(pos, DisplayElement::VectorObject(fill_group));
+                        let cmd =
+                            ReplaceKeyframeElementsCommand::new(scene_id, layer_id, frame, updated);
+                        if history.execute(Box::new(cmd), project).is_ok() {
+                            self.select_only(fill_group_id);
+                            return true;
+                        }
                     }
                 }
             }
@@ -499,6 +600,7 @@ impl ToolController {
                 });
             }
         }
+        false
     }
 
     /// Handles pointer movement while dragging.
@@ -607,8 +709,15 @@ impl ToolController {
                     *t = updated;
                 }
             }
-            ActiveDrag::Pencil { stabilizer } => {
+            ActiveDrag::Pencil {
+                stabilizer,
+                last_raw,
+                sample_count,
+                ..
+            } => {
                 stabilizer.push(world_pt.x, world_pt.y);
+                *last_raw = world_pt;
+                *sample_count += 1;
             }
             ActiveDrag::Brush {
                 samples,
@@ -761,7 +870,7 @@ impl ToolController {
                     // Also include SymbolInstance / BitmapInstance whose world bbox intersects marquee.
                     for el in elements {
                         if !matches!(el, DisplayElement::VectorObject(_))
-                            && element_world_bbox(el).intersect(rect).area() > 0.0
+                            && element_world_bbox(el, project).intersect(rect).area() > 0.0
                             && seen.insert(el.id())
                         {
                             self.selected_ids.push(el.id());
@@ -827,19 +936,35 @@ impl ToolController {
                     .map_err(|e| e.to_string())?;
                 Ok(true)
             }
-            ActiveDrag::Pencil { mut stabilizer } => {
-                let bez = stabilizer.finish_to_bezpath();
+            ActiveDrag::Pencil {
+                mut stabilizer,
+                start_world,
+                last_raw,
+                sample_count,
+            } => {
+                let auto_closed = self.settings.auto_close_pencil
+                    && sample_count >= 4
+                    && start_world.distance(last_raw) <= self.settings.pencil_close_distance;
+                let mut bez = stabilizer.finish_to_bezpath();
                 if bez.elements().len() < 2 {
                     return Ok(false);
+                }
+                if auto_closed {
+                    bez.close_path();
                 }
                 let stroke = self
                     .settings
                     .build_stroke()
                     .unwrap_or_else(|| StrokeStyle::new(self.settings.stroke_color, 3.0));
+                let fill = if auto_closed {
+                    self.settings.build_fill()
+                } else {
+                    None
+                };
                 let shape = VectorShape {
                     id: ElementId::new(),
                     path: SerializableBezPath::from(&bez),
-                    fill: None,
+                    fill,
                     stroke: Some(stroke),
                     fill_rule: FillRule::NonZero,
                 };
@@ -1007,7 +1132,9 @@ impl ToolController {
         if !self.selected_ids.is_empty() {
             for el in elements {
                 if self.selected_ids.contains(&el.id()) {
-                    overlay.selection_bounds.push(element_world_bbox(el));
+                    overlay
+                        .selection_bounds
+                        .push(element_world_bbox(el, project));
                 }
             }
         }
@@ -1024,7 +1151,7 @@ impl ToolController {
             overlay.free_transform = Some(build_free_transform_overlay(
                 primary_id,
                 transform,
-                element_local_bbox(el),
+                element_local_bbox(el, project),
             ));
         }
 
@@ -1036,8 +1163,20 @@ impl ToolController {
                 } => {
                     overlay.marquee_rect = Some(Rect::from_points(*start_world, *current_world));
                 }
-                ActiveDrag::Pencil { stabilizer } => {
-                    overlay.live_stroke_points = stabilizer.points().to_vec();
+                ActiveDrag::Pencil {
+                    stabilizer,
+                    start_world,
+                    last_raw,
+                    sample_count,
+                } => {
+                    let pts = stabilizer.points().to_vec();
+                    if self.settings.auto_close_pencil
+                        && *sample_count >= 4
+                        && start_world.distance(*last_raw) <= self.settings.pencil_close_distance
+                    {
+                        overlay.live_pencil_close_snap = Some(*start_world);
+                    }
+                    overlay.live_stroke_points = pts;
                 }
                 ActiveDrag::Brush { samples, .. } => {
                     let contour = expand_brush_stroke(samples, &self.settings.brush_config);
@@ -1218,6 +1357,7 @@ fn linear_only(affine: Affine) -> Affine {
 fn hit_test_any_element(
     elements: &[DisplayElement],
     index: &SpatialIndex,
+    project: &Project,
     world_pt: Point,
     tolerance_world: f64,
 ) -> Option<ElementId> {
@@ -1226,7 +1366,7 @@ fn hit_test_any_element(
     }
     for el in elements.iter().rev() {
         if !matches!(el, DisplayElement::VectorObject(_))
-            && element_world_bbox(el)
+            && element_world_bbox(el, project)
                 .inflate(tolerance_world, tolerance_world)
                 .contains(world_pt)
         {
@@ -1237,7 +1377,18 @@ fn hit_test_any_element(
 }
 
 /// Computes local-space bounding box for an element (used for Free Transform & selection bounds).
-pub fn element_local_bbox(el: &DisplayElement) -> Rect {
+/// Resolves actual geometry bounds for `SymbolInstance` (recursively with cycle guard) and
+/// `BitmapInstance` dimensions from `project.library`.
+pub fn element_local_bbox(el: &DisplayElement, project: &Project) -> Rect {
+    let mut visited = HashSet::new();
+    element_local_bbox_inner(el, project, &mut visited)
+}
+
+fn element_local_bbox_inner(
+    el: &DisplayElement,
+    project: &Project,
+    visited: &mut HashSet<SymbolId>,
+) -> Rect {
     match el {
         DisplayElement::VectorObject(g) => {
             let mut acc: Option<Rect> = None;
@@ -1250,16 +1401,75 @@ pub fn element_local_bbox(el: &DisplayElement) -> Rect {
             }
             acc.unwrap_or_else(|| Rect::new(-24.0, -24.0, 24.0, 24.0))
         }
-        DisplayElement::SymbolInstance(_)
-        | DisplayElement::BitmapInstance(_)
-        | DisplayElement::Text(_) => Rect::new(-64.0, -64.0, 64.0, 64.0),
+        DisplayElement::SymbolInstance(inst) => {
+            let sym_frame = match inst.playback {
+                SymbolPlayback::SingleFrame { frame } => frame,
+                SymbolPlayback::Loop | SymbolPlayback::PlayOnce => inst.first_frame,
+            };
+            symbol_local_bbox_inner(inst.symbol_id, sym_frame, project, visited)
+                .unwrap_or_else(|| Rect::new(-32.0, -32.0, 32.0, 32.0))
+        }
+        DisplayElement::BitmapInstance(bmp) => project
+            .library
+            .bitmap_assets
+            .get(&bmp.asset_id)
+            .map(|m| Rect::new(0.0, 0.0, f64::from(m.width), f64::from(m.height)))
+            .unwrap_or_else(|| Rect::new(-64.0, -64.0, 64.0, 64.0)),
+        DisplayElement::Text(_) => Rect::new(-64.0, -64.0, 64.0, 64.0),
         DisplayElement::PlanarCanvas(_) => Rect::new(0.0, 0.0, 100.0, 100.0),
     }
 }
 
+fn symbol_local_bbox_inner(
+    symbol_id: SymbolId,
+    frame: u32,
+    project: &Project,
+    visited: &mut HashSet<SymbolId>,
+) -> Option<Rect> {
+    if !visited.insert(symbol_id) {
+        return None;
+    }
+    let symbol = project.library.symbols.get(&symbol_id)?;
+    let mut acc: Option<Rect> = None;
+    for layer in &symbol.timeline.layers {
+        if !layer.visible
+            || matches!(
+                layer.kind,
+                celari_model::timeline::LayerKind::Audio | celari_model::timeline::LayerKind::Folder
+            )
+        {
+            continue;
+        }
+        let Some((_, kf)) = layer.keyframe_at(frame).or_else(|| layer.keyframe_at(0)) else {
+            continue;
+        };
+        let Some(els) = kf.content.as_vector() else {
+            continue;
+        };
+        for child in els {
+            let child_bb = element_world_bbox_inner(child, project, visited);
+            acc = Some(match acc {
+                Some(prev) => prev.union(child_bb),
+                None => child_bb,
+            });
+        }
+    }
+    visited.remove(&symbol_id);
+    acc
+}
+
 /// Computes world-space axis-aligned bounding box for an element.
-pub fn element_world_bbox(el: &DisplayElement) -> Rect {
-    let local = element_local_bbox(el);
+pub fn element_world_bbox(el: &DisplayElement, project: &Project) -> Rect {
+    let mut visited = HashSet::new();
+    element_world_bbox_inner(el, project, &mut visited)
+}
+
+fn element_world_bbox_inner(
+    el: &DisplayElement,
+    project: &Project,
+    visited: &mut HashSet<SymbolId>,
+) -> Rect {
+    let local = element_local_bbox_inner(el, project, visited);
     let affine = el
         .transform()
         .map(|t| t.to_affine())
@@ -1275,6 +1485,28 @@ pub fn element_world_bbox(el: &DisplayElement) -> Rect {
         bb = bb.union_pt(p);
     }
     bb
+}
+
+/// Computes the union world bounding box of all currently selected elements on the active layer.
+pub fn selection_world_bbox(
+    project: &Project,
+    scene_idx: usize,
+    layer_idx: usize,
+    frame: u32,
+    selected_ids: &[ElementId],
+) -> Option<Rect> {
+    let elements = active_elements(project, scene_idx, layer_idx, frame)?;
+    let mut acc: Option<Rect> = None;
+    for el in elements {
+        if selected_ids.contains(&el.id()) {
+            let bb = element_world_bbox(el, project);
+            acc = Some(match acc {
+                Some(prev) => prev.union(bb),
+                None => bb,
+            });
+        }
+    }
+    acc
 }
 
 fn build_free_transform_overlay(

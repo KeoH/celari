@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "75a0154a-83fd-4a0e-a6f1-5bf2a6d035cf",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/75a0154a-83fd-4a0e-a6f1-5bf2a6d035cf/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "5a428207c75a5a0a5d74cf0aaed362f08de10593be9bf002fc278f6a6704fa6d",
+      "content": "/home/keoh/.cache/hyperframes/history/75a0154a-83fd-4a0e-a6f1-5bf2a6d035cf/blobs/5a/5a428207c75a5a0a5d74cf0aaed362f08de10593be9bf002fc278f6a6704fa6d"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "8a4f13fb-b091-4fcd-a600-cd38c0e97899",
+      "completedAt": 1795569375344,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/interpolacion-classic-tween-y-easing.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

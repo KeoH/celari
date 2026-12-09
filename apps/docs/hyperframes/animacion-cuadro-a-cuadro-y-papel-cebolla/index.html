@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Animación cuadro a cuadro y Papel Cebolla</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .header-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #232730;
+        color: #e5904d;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .onion-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .legend-chip {
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #232730;
+      }
+      .stage-box {
+        flex: 1;
+        background: #f8f8fa;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .timeline-box {
+        height: 122px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .tl-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .cells-wrap {
+        position: relative;
+        height: 52px;
+        display: grid;
+        grid-template-columns: repeat(14, 1fr);
+        gap: 4px;
+        background: #13151a;
+        padding: 6px;
+        border-radius: 6px;
+      }
+      .cell {
+        background: #232730;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: #9ca3b2;
+      }
+      .cell.kf::after {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #e7e9ee;
+      }
+      .playhead {
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        left: 6px;
+        width: 4px;
+        border-radius: 2px;
+        background: #e5904d;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <div class="header-title">
+            <span class="badge">F6 / Alt+O</span>
+            <span>Animación cuadro a cuadro y Papel Cebolla</span>
+          </div>
+          <div class="onion-status">
+            <span id="onion-btn" class="legend-chip">Cebolla: OFF</span>
+            <span class="legend-chip" style="color: #e05a6d;">● Previos (-2)</span>
+            <span class="legend-chip" style="color: #34b38a;">● Siguientes (+2)</span>
+          </div>
+        </header>
+
+        <div class="stage-box">
+          <svg viewBox="0 0 1152 440" width="100%" height="100%" fill="none">
+            <line x1="80" y1="382" x2="1072" y2="382" stroke="#666E7F" stroke-width="5" stroke-linecap="round" />
+            <path d="M 180 110 Q 370 110 560 335 Q 760 110 960 110" stroke="rgba(102,110,127,0.28)" stroke-width="3" stroke-dasharray="8 8" />
+
+            <!-- Fantasmas Papel Cebolla -->
+            <g id="ghosts">
+              <ellipse cx="320" cy="170" rx="44" ry="44" fill="#E05A6D" fill-opacity="0.22" />
+              <ellipse cx="445" cy="260" rx="42" ry="47" fill="#E05A6D" fill-opacity="0.40" />
+              <ellipse cx="675" cy="255" rx="42" ry="47" fill="#34B38A" fill-opacity="0.38" />
+              <ellipse cx="810" cy="165" rx="44" ry="44" fill="#34B38A" fill-opacity="0.20" />
+            </g>
+
+            <!-- Pelota principal -->
+            <g id="ball-wrap">
+              <ellipse id="ball" cx="0" cy="0" rx="44" ry="44" fill="#E5904D" stroke="#181B22" stroke-width="5" />
+            </g>
+          </svg>
+        </div>
+
+        <footer class="timeline-box">
+          <div class="tl-bar">
+            <span>Capa: <strong>Pelota</strong> · Claves cada 2 fotogramas (F6)</span>
+            <span id="frame-counter" style="color: #e5904d;">Fotograma 01 / 14</span>
+          </div>
+          <div class="cells-wrap">
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div class="cell kf"></div>
+            <div class="cell"></div>
+            <div id="playhead" class="playhead"></div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const onionBtn = document.getElementById("onion-btn");
+      const counter = document.getElementById("frame-counter");
+      const tl = gsap.timeline({ paused: true });
+
+      tl.set("#ghosts", { opacity: 0 }, 0);
+
+      // Primera pasada (0 -> 3.6s): Rebote cuadro a cuadro sin Papel Cebolla
+      const poses = [
+        { t: 0.0, x: 180, y: 110, sx: 1.0, sy: 1.0, f: 1 },
+        { t: 0.5, x: 320, y: 170, sx: 0.96, sy: 1.04, f: 3 },
+        { t: 1.0, x: 445, y: 260, sx: 0.92, sy: 1.09, f: 5 },
+        { t: 1.5, x: 560, y: 344, sx: 1.24, sy: 0.74, f: 7 },
+        { t: 2.0, x: 675, y: 255, sx: 0.92, sy: 1.08, f: 9 },
+        { t: 2.5, x: 810, y: 165, sx: 0.97, sy: 1.03, f: 11 },
+        { t: 3.0, x: 960, y: 110, sx: 1.0, sy: 1.0, f: 13 },
+      ];
+
+      poses.forEach((p, idx) => {
+        const px = 28 + (p.f - 1) * 76;
+        if (idx === 0) {
+          tl.set("#ball-wrap", { x: p.x, y: p.y, scaleX: p.sx, scaleY: p.sy }, 0);
+          tl.set("#playhead", { x: px }, 0);
+        } else {
+          tl.to("#ball-wrap", { x: p.x, y: p.y, scaleX: p.sx, scaleY: p.sy, duration: 0.48, ease: "power1.inOut" }, p.t - 0.48);
+          tl.to("#playhead", { x: px, duration: 0.48, ease: "none" }, p.t - 0.48);
+        }
+        tl.call(() => {
+          counter.textContent = `Fotograma ${String(p.f).padStart(2, "0")} / 14`;
+        }, null, p.t);
+      });
+
+      // Activar Papel Cebolla (3.7s -> 8.0s) en el impacto central
+      tl.call(() => {
+        onionBtn.textContent = "Cebolla: ON (-2 / +2)";
+        onionBtn.style.borderColor = "#e5904d";
+        onionBtn.style.color = "#e5904d";
+        counter.textContent = "Fotograma 07 / 14 · Impacto";
+      }, null, 3.7);
+      tl.to("#ball-wrap", { x: 560, y: 344, scaleX: 1.24, scaleY: 0.74, duration: 0.65, ease: "power2.inOut" }, 3.75);
+      tl.to("#playhead", { x: 28 + 6 * 76, duration: 0.65, ease: "power2.inOut" }, 3.75);
+      tl.to("#ghosts", { opacity: 1, duration: 0.55, ease: "power2.out" }, 4.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

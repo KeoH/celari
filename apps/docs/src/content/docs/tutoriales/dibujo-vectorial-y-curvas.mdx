@@ -1,0 +1,69 @@
+---
+title: Dibujo vectorial y curvas
+description: Aprende a usar todas las herramientas de dibujo vectorial de Celari Studio, el curvado directo de bordes y el Bote de Pintura.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import dibujoVectorial from '../../../assets/screenshots/04-dibujo-vectorial-curvas.png';
+
+Celari Studio trabaja en modo **Object Drawing**: cada trazo o figura que creas se guarda como un objeto vectorial independiente con su propio relleno, trazo y transformación, de modo que puedes mover o reestilizar formas superpuestas sin que se destruyan entre sí.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/dibujo-vectorial-y-curvas.mp4"
+  poster="/videos/dibujo-vectorial-y-curvas-poster.jpg"
+  title="Trazado con Rectángulo (R), curvado directo (V) y relleno (K)"
+  duration="0:08"
+  caption="Animación explicativa generada con Hyperframes mostrando cómo trazar una figura, curvar su borde superior y cambiar su relleno."
+/>
+
+<Screenshot
+  src={dibujoVectorial}
+  alt="Escenario con rectángulo redondeado, óvalo, línea, curva de lápiz y trazo caligráfico de pincel"
+  caption="Ejemplos de figuras vectoriales creadas con Rectángulo (R), Óvalo (O), Línea (N), Lápiz (Y) y Pincel (B), con el rectángulo seleccionado."
+/>
+
+## Herramientas de creación disponibles
+
+Selecciona cualquier herramienta desde la columna izquierda o pulsando su atajo de teclado de una sola letra:
+
+| Herramienta | Atajo | Parámetros en el Inspector | Uso principal |
+| :--- | :--- | :--- | :--- |
+| **Lápiz** | <Kbd keys={['Y']} /> | **Estabilizador** (`0.0–0.95`), **Ajuste Bézier** (`0.2–4.0`), Trazo y Grosor | Dibuja líneas a mano alzada suavizadas automáticamente a curvas Bézier cúbicas. |
+| **Pincel** | <Kbd keys={['B']} /> | **Ancho mín.** (`0.5–24.0`), **Ancho máx.** (`1.0–64.0`), Relleno | Genera trazos caligráficos rellenos cuyo grosor varía según la velocidad del trazo. |
+| **Línea** | <Kbd keys={['N']} /> | Trazo y Grosor | Traza segmentos rectos entre dos puntos. |
+| **Óvalo** | <Kbd keys={['O']} /> | Trazo, Relleno y Grosor | Dibuja elipses. Mantén <Kbd keys={['Shift']} /> al arrastrar para un **círculo perfecto**. |
+| **Rectángulo** | <Kbd keys={['R']} /> | **Radio esquina** (`0.0–64.0`), Trazo, Relleno y Grosor | Dibuja rectángulos con esquinas rectas o redondeadas. Mantén <Kbd keys={['Shift']} /> para un **cuadrado**. |
+| **Bote de Pintura** | <Kbd keys={['K']} /> | Relleno | Rellena o reemplaza el color de relleno interior de una forma cerrada al hacer clic dentro. |
+| **Borrador** | <Kbd keys={['E']} /> | Modo (**Normal**, **Rellenos**, **Trazos**) y **Radio** (`2.0–64.0`) | Borra partes de formas vectoriales a lo largo de la trayectoria arrastrada. |
+
+## Tutorial: Dibuja y curva una forma con estilo Flash
+
+<Steps>
+1. **Configura Trazo y Relleno antes de dibujar**
+
+   En la tarjeta **HERRAMIENTA** del panel **Propiedades**, activa o desactiva las casillas **Trazo** y **Relleno**, elige sus colores (o enlázalos a un swatch de la Biblioteca) y ajusta el deslizador **Grosor**.
+
+2. **Traza un rectángulo con esquinas redondeadas**
+
+   Pulsa <Kbd keys={['R']} />, sube **Radio esquina** si quieres bordes suaves y arrastra sobre el escenario. Al soltar el ratón, la nueva forma queda seleccionada automáticamente.
+
+3. **Curva cualquier borde directamente con Selección**
+
+   Pulsa <Kbd keys={['V']} /> para cambiar a la herramienta **Selección**. Pasa el cursor cerca del borde de una forma: verás un **círculo indicador ámbar** sobre el segmento detectado.
+
+   Haz clic sobre ese borde y arrastra hacia fuera o hacia dentro para doblar la línea o curva en tiempo real sin necesidad de manipular tiradores manuales.
+
+4. **Cambia el relleno o borra selectivamente**
+
+   - Pulsa <Kbd keys={['K']} /> (**Bote de Pintura**), selecciona otro color en **Relleno** y haz clic dentro de cualquier figura para cambiar su relleno manteniendo intacto su trazo.
+   - Pulsa <Kbd keys={['E']} /> (**Borrador**) y elige **Rellenos** o **Trazos** si quieres limpiar únicamente el interior o solo los contornos.
+</Steps>
+
+<Aside type="note">
+  Mientras arrastras un borde para curvarlo, los elementos sobre una capa bloqueada (<Kbd keys={['🔒']} />) quedan protegidos frente a ediciones accidentales.
+</Aside>

@@ -125,7 +125,7 @@ pub struct ExportConfig {
     pub frame_range: Option<Range<u32>>,
     /// Scale multiplier or explicit custom target resolution.
     pub resolution: ExportResolution,
-    /// When `true` (PNG sequence only), writes straight-alpha RGBA PNGs without stage background.
+    /// When `true` (PNG image or PNG sequence), writes straight-alpha RGBA PNGs without stage background.
     pub transparent_background: bool,
     /// Filename prefix for generated PNG frames and master WAV file.
     pub file_prefix: String,

@@ -1,0 +1,60 @@
+---
+title: Atajos de teclado
+description: Mapa completo de atajos de teclado de Celari Studio para herramientas, línea de tiempo, navegación y archivo.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Kbd from '../../../components/Kbd.astro';
+
+Celari Studio sigue la ergonomía clásica de los editores de animación 2D. Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo texto dentro de un campo de entrada (por ejemplo, al nombrar un símbolo o un swatch), mientras que los atajos con modificador (`Ctrl` / `Cmd`) siguen activos.
+
+<Aside type="caution">
+  **Regla de paneo vs. reproducción**: <Kbd keys={['Enter']} /> inicia o pausa la reproducción, mientras que mantener <Kbd keys={['Espacio']} /> + arrastrar activa el paneo temporal del lienzo (nunca reproduce ni pausa).
+</Aside>
+
+## Herramientas de selección y transformación
+
+| Herramienta | Atajo | Descripción |
+| :--- | :--- | :--- |
+| **Selección** | <Kbd keys={['V']} /> | Seleccionar objetos, arrastrar marcos de selección y curvar bordes vectoriales directamente. |
+| **Subselección** | <Kbd keys={['A']} /> | Editar anclas y tiradores tangentes Bézier de una forma. |
+| **Transformación Libre** | <Kbd keys={['Q']} /> | Escalar, rotar y reubicar el punto de pivote sobre el escenario. |
+
+## Herramientas de creación y edición
+
+| Herramienta | Atajo | Descripción |
+| :--- | :--- | :--- |
+| **Lápiz** | <Kbd keys={['Y']} /> | Trazo a mano alzada con estabilizador y ajuste Bézier. |
+| **Pincel** | <Kbd keys={['B']} /> | Trazo caligráfico con grosor variable según velocidad. |
+| **Línea** | <Kbd keys={['N']} /> | Segmento recto entre dos puntos. |
+| **Óvalo** | <Kbd keys={['O']} /> | Elipse o círculo perfecto (manteniendo <Kbd keys={['Shift']} />). |
+| **Rectángulo** | <Kbd keys={['R']} /> | Rectángulo con radio de esquina o cuadrado (manteniendo <Kbd keys={['Shift']} />). |
+| **Bote de Pintura** | <Kbd keys={['K']} /> | Rellenar o cambiar el relleno de formas cerradas. |
+| **Borrador** | <Kbd keys={['E']} /> | Borrar en modo Normal, solo Rellenos o solo Trazos. |
+
+## Línea de Tiempo y reproducción
+
+| Acción | Atajo | Descripción |
+| :--- | :--- | :--- |
+| **Reproducir / Pausar** | <Kbd keys={['Enter']} /> | Inicia o detiene la reproducción sincronizada con el reloj de audio. |
+| **Fotograma anterior** | <Kbd keys={[',']} /> | Retrocede 1 fotograma con *scrubbing* de audio (admite repetición al mantener). |
+| **Fotograma siguiente** | <Kbd keys={['.']} /> | Avanza 1 fotograma con *scrubbing* de audio (admite repetición al mantener). |
+| **Insertar fotograma** | <Kbd keys={['F5']} /> | Extiende la duración del tramo actual en 1 fotograma. |
+| **Quitar fotograma** | <Kbd keys={['Shift', 'F5']} /> | Reduce la duración del tramo actual en 1 fotograma. |
+| **Insertar fotograma clave** | <Kbd keys={['F6']} /> | Crea un fotograma clave duplicando el contenido en el fotograma actual. |
+| **Insertar clave vacío** | <Kbd keys={['F7']} /> | Crea un fotograma clave vacío para dibujar una pose nueva. |
+| **Papel Cebolla** | <Kbd keys={['Alt', 'O']} /> | Activa o desactiva la visualización de fantasmas anteriores/posteriores. |
+
+## Escenario, archivo y edición
+
+| Acción | Atajo | Descripción |
+| :--- | :--- | :--- |
+| **Paneo temporal** | <Kbd keys={['Espacio']} /> + arrastrar | Desplaza el escenario sin perder la herramienta activa (también con botón central). |
+| **Modo Enfoque** | <Kbd keys={['Tab']} /> | Oculta o muestra la barra de herramientas izquierda y el inspector derecho. |
+| **Convertir en Símbolo** | <Kbd keys={['F8']} /> | Abre el diálogo para convertir la selección actual en un Símbolo. |
+| **Eliminar selección** | <Kbd keys={['Delete']} /> / <Kbd keys={['Backspace']} /> | Elimina los elementos seleccionados del fotograma clave actual. |
+| **Deshacer** | <Kbd keys={['Ctrl', 'Z']} /> | Revierte el último comando del historial. |
+| **Rehacer** | <Kbd keys={['Ctrl', 'Y']} /> o <Kbd keys={['Ctrl', 'Shift', 'Z']} /> | Reaplica el comando deshecho. |
+| **Nuevo proyecto** | <Kbd keys={['Ctrl', 'N']} /> | Crea un documento en blanco. |
+| **Abrir proyecto** | <Kbd keys={['Ctrl', 'O']} /> | Abre un archivo `.clr` existente. |
+| **Guardar proyecto** | <Kbd keys={['Ctrl', 'S']} /> | Guarda el proyecto actual en formato `.clr`. |

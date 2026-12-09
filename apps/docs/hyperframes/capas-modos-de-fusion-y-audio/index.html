@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Capas, Modos de Fusión y Audio</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .header h1 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .audio-pill {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(77, 182, 172, 0.16);
+        border: 1px solid #4db6ac;
+        color: #4db6ac;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .stage-area {
+        flex: 1;
+        background: #f3ecdf;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+      }
+      .tl-stack {
+        height: 214px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: relative;
+      }
+      .layer-row {
+        display: grid;
+        grid-template-columns: 270px 1fr;
+        gap: 12px;
+        align-items: center;
+        height: 40px;
+      }
+      .layer-meta {
+        height: 100%;
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 6px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+      }
+      .blend-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 4px;
+        background: #1b1e25;
+        color: #9ca3b2;
+      }
+      .layer-track {
+        height: 100%;
+        background: #13151a;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 6px;
+        padding: 4px 8px;
+        display: flex;
+        align-items: center;
+      }
+      .span-bar {
+        width: 100%;
+        height: 24px;
+        border-radius: 4px;
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .playhead-line {
+        position: absolute;
+        top: 10px;
+        bottom: 10px;
+        left: 304px;
+        width: 3px;
+        background: #e5904d;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <h1><span class="audio-pill">Z-Order + Audio</span> Capas invertidas, modos de fusión y forma de onda</h1>
+          <span id="status-pill" class="audio-pill">Modo Trazos: Normal (N)</span>
+        </header>
+
+        <main class="stage-area">
+          <svg viewBox="0 0 1152 360" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Fondo -->
+            <rect width="1152" height="360" fill="#DFEEF7" />
+            <path d="M 0 260 Q 320 210 640 250 T 1152 225 L 1152 360 L 0 360 Z" fill="#348F74" />
+            <!-- Personaje -->
+            <circle cx="470" cy="215" r="74" fill="#E5904D" stroke="#181B22" stroke-width="6" />
+            <!-- Trazos encima (orden Z superior) -->
+            <rect id="fx-ribbon" x="390" y="130" width="360" height="140" rx="70" fill="#4DB6AC" fill-opacity="0.72" />
+          </svg>
+        </main>
+
+        <section class="tl-stack">
+          <div class="layer-row">
+            <div class="layer-meta">
+              <span>● Trazos (Primer plano)</span>
+              <span id="blend-badge" class="blend-tag">N</span>
+            </div>
+            <div class="layer-track"><div class="span-bar"></div></div>
+          </div>
+
+          <div class="layer-row">
+            <div class="layer-meta">
+              <span>● Personaje</span>
+              <span class="blend-tag">N</span>
+            </div>
+            <div class="layer-track"><div class="span-bar"></div></div>
+          </div>
+
+          <div class="layer-row">
+            <div class="layer-meta">
+              <span>● Fondo (Atrás)</span>
+              <span class="blend-tag">N</span>
+            </div>
+            <div class="layer-track"><div class="span-bar"></div></div>
+          </div>
+
+          <div class="layer-row">
+            <div class="layer-meta" style="border-color: rgba(77,182,172,0.45);">
+              <span style="color: #4db6ac;">♪ Voz_Intro.wav</span>
+              <span id="scrub-readout" class="blend-tag" style="color: #4db6ac;">0.00s</span>
+            </div>
+            <div class="layer-track">
+              <svg viewBox="0 0 820 30" width="100%" height="30" fill="none">
+                <path
+                  d="M0 15 L25 9 L45 21 L70 5 L95 25 L120 11 L145 19 L170 3 L195 27 L220 8 L245 22 L270 13 L295 17 L320 4 L345 26 L370 10 L395 20 L420 7 L445 23 L470 12 L495 18 L520 5 L545 25 L570 9 L595 21 L620 14 L645 16 L670 6 L695 24 L720 11 L745 19 L770 8 L795 22 L820 15"
+                  stroke="#4DB6AC"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <div id="audio-playhead" class="playhead-line"></div>
+        </section>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const statusPill = document.getElementById("status-pill");
+      const blendBadge = document.getElementById("blend-badge");
+      const scrubReadout = document.getElementById("scrub-readout");
+      const fxRibbon = document.getElementById("fx-ribbon");
+
+      const secState = { s: 0 };
+      const tl = gsap.timeline({ paused: true });
+
+      // Movimiento del playhead sincronizado con la onda de audio (0 -> 8s)
+      tl.to("#audio-playhead", { x: 800, duration: 7.4, ease: "none" }, 0.3);
+      tl.to(secState, {
+        s: 2.0,
+        duration: 7.4,
+        ease: "none",
+        onUpdate: () => {
+          scrubReadout.textContent = `${secState.s.toFixed(2)}s`;
+        },
+      }, 0.3);
+
+      // En el segundo 2.8 cambia el modo de fusión de Trazos: Normal -> Multiply
+      tl.call(() => {
+        blendBadge.textContent = "Mul";
+        blendBadge.style.color = "#e5904d";
+        statusPill.textContent = "Modo Trazos: Multiply (Mul)";
+        fxRibbon.style.mixBlendMode = "multiply";
+      }, null, 2.8);
+
+      // En el segundo 5.4 cambia a Screen (Scr)
+      tl.call(() => {
+        blendBadge.textContent = "Scr";
+        blendBadge.style.color = "#818cf8";
+        statusPill.textContent = "Modo Trazos: Screen (Scr)";
+        fxRibbon.style.mixBlendMode = "screen";
+      }, null, 5.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

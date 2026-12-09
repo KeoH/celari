@@ -1,0 +1,143 @@
+---
+title: CLI Headless y Servidor MCP (IA)
+description: Automatiza la creación, validación, renderizado determinista y exportación de animaciones .clr desde la terminal o conectando agentes de IA mediante MCP.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Gracias a su arquitectura estrictamente desacoplada, Celari incluye **`celari-cli`**: un binario headless (sin dependencias gráficas ni GPU) que permite crear, inspeccionar, validar, renderizar y exportar proyectos `.clr` desde la terminal o directamente desde agentes de IA mediante el **servidor MCP integrado (`celari-cli mcp`)**.
+
+Todos los proyectos `.clr` generados de forma headless son 100% compatibles con la aplicación de escritorio **Celari Studio** (`celari-app`), por lo que puedes abrirlos en cualquier momento para retocarlos visualmente.
+
+## Compilar o instalar `celari-cli`
+
+```bash
+# Compilar solo el binario headless (rápido, omite los crates de escritorio)
+cargo build --release -p celari-cli
+
+# O instalar celari-cli en tu PATH (~/.cargo/bin)
+cargo install --path crates/celari-cli
+```
+
+## Conectar un agente de IA mediante MCP
+
+El servidor MCP funciona sobre `stdio` (JSON-RPC) y devuelve fotogramas y hojas de contacto directamente como bloques de imagen para que modelos multimodales puedan inspeccionar visualmente sus animaciones y refinarlas de forma iterativa.
+
+<Tabs>
+  <TabItem label="Binario instalado">
+    Añade esta entrada a tu cliente MCP (**Claude Desktop**, **Cursor**, **Antigravity**, **Codex**, etc.):
+
+    ```json
+    {
+      "mcpServers": {
+        "celari": {
+          "command": "celari-cli",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+  </TabItem>
+  <TabItem label="Compilación local">
+    Si no instalaste globalmente el binario, apunta a la ruta absoluta de `target/release/celari-cli`:
+
+    ```json
+    {
+      "mcpServers": {
+        "celari": {
+          "command": "/ruta/absoluta/a/celari/target/release/celari-cli",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+  </TabItem>
+  <TabItem label="Directo con Cargo">
+    Ejecución directa desde el repositorio sin paso de instalación:
+
+    ```json
+    {
+      "mcpServers": {
+        "celari": {
+          "command": "cargo",
+          "args": ["run", "-q", "--release", "-p", "celari-cli", "--", "mcp"],
+          "cwd": "/ruta/absoluta/a/celari"
+        }
+      }
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+### Herramientas MCP disponibles
+
+| Herramienta MCP | Descripción |
+| :--- | :--- |
+| `celari_schema` | Devuelve el catálogo completo en JSON de operaciones por lotes y parámetros. |
+| `celari_new_project` | Crea un nuevo archivo `.clr` con resolución, FPS y color de fondo. |
+| `celari_apply_ops` | Ejecuta operaciones atómicas en JSON (alias `$nombre`, formas, rutas SVG `d`, swatches, fotogramas clave, Classic Tweens, símbolos, cámara y audio). |
+| `celari_validate` | Comprueba invariantes, referencias válidas, ciclos de símbolos y valores numéricos finitos. |
+| `celari_inspect` | Inspecciona la estructura de la escena y las cajas delimitadoras (*bounding boxes*) en el fotograma indicado. |
+| `celari_render_frame` | Renderiza un fotograma determinista en CPU (`vello_cpu`) con `--grid` o `--onion-skin` opcionales y lo devuelve como imagen. |
+| `celari_render_contact_sheet` | Genera una hoja de contacto multifotograma en una sola imagen para revisar el arco de movimiento completo. |
+| `celari_export` | Exporta a secuencia PNG + WAV, MP4 (H.264) o WebM (VP9). |
+
+## Uso desde la línea de comandos (CLI)
+
+Todos los subcomandos emiten JSON estructurado por `stdout` y errores JSON por `stderr` con código de salida distinto de cero en caso de fallo.
+
+<Steps>
+1. **Explorar el esquema exacto de operaciones**
+
+   ```bash
+   celari-cli schema
+   ```
+
+2. **Crear un proyecto y aplicar un lote de operaciones JSON**
+
+   ```bash
+   celari-cli new pelota.clr --title "Pelota" --width 1280 --height 720 --fps 24 --bg "#13151A"
+   celari-cli apply pelota.clr --ops examples/ai_bouncing_ball.json
+   ```
+
+   También puedes pasar el JSON por entrada estándar (`--stdin`) o simular sin escribir en disco (`--dry-run`).
+
+3. **Validar e inspeccionar numéricamente**
+
+   ```bash
+   celari-cli validate pelota.clr
+   celari-cli inspect pelota.clr --scene 0 --frame 12 --elements
+   ```
+
+4. **Renderizar fotogramas y hojas de contacto (CPU determinista)**
+
+   ```bash
+   # Fotograma individual con cuadrícula de coordenadas
+   celari-cli render frame pelota.clr --frame 12 --grid --out frame_12.png
+
+   # Fotograma con Papel Cebolla
+   celari-cli render frame pelota.clr --frame 12 --onion-skin --out frame_12_onion.png
+
+   # Hoja de contacto de 8 fotogramas en 4 columnas
+   celari-cli render sheet pelota.clr --frames "0,4,8,10,12,14,18,23" --cols 4 --thumb-width 480 --out sheet.png
+   ```
+
+5. **Exportar el resultado final**
+
+   ```bash
+   celari-cli export pelota.clr --format png-seq --out ./out_frames
+   celari-cli export pelota.clr --format mp4 --out pelota.mp4
+   celari-cli export pelota.clr --format webm --out pelota.webm
+   ```
+</Steps>
+
+## Convenciones clave para automatización
+
+- **Coordenadas**: origen `(0, 0)` en la esquina superior izquierda (`+X` derecha, `+Y` abajo).
+- **Fotogramas 0-indexados**: el primer fotograma es `0`. En `apply`, las operaciones aceptan `"as": "$mi_alias"` para referenciar capas, swatches, símbolos o formas sin gestionar UUIDs manualmente.
+- **Rutas SVG `d`**: la operación `add_path` admite sintaxis completa SVG (`M/L/H/V/C/S/Q/T/A/Z`).
+- **Renderizado determinista**: `celari-cli` fuerza `CpuRenderer` (`vello_cpu`) para producir resultados idénticos en CI, contenedores y máquinas locales sin depender de drivers de GPU.
+
+<Aside type="tip">
+  Puedes consultar la referencia completa de todas las operaciones JSON en `docs/headless-ai.md` y un script completo de ejemplo en `examples/ai_bouncing_ball.json` dentro del repositorio.
+</Aside>

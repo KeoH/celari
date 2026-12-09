@@ -1,0 +1,111 @@
+---
+interface Props {
+  src: string;
+  poster: string;
+  title: string;
+  caption?: string;
+  duration?: string;
+}
+
+const { src, poster, title, caption, duration } = Astro.props;
+---
+
+<figure class="celari-anim">
+  <div class="celari-anim-header">
+    <div class="celari-anim-title-wrap">
+      <span class="celari-anim-badge">Hyperframes</span>
+      <span class="celari-anim-title">{title}</span>
+    </div>
+    {duration && <span class="celari-anim-duration">{duration}</span>}
+  </div>
+
+  <div class="celari-anim-frame">
+    <video
+      controls
+      {...({ loading: 'lazy' } as Record<string, string>)}
+      autoplay
+      loop
+      muted
+      playsinline
+      width="1280"
+      height="720"
+      preload="metadata"
+      poster={poster}
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  </div>
+
+  {caption && <figcaption class="celari-shot-caption">{caption}</figcaption>}
+</figure>
+
+<script>
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function syncReducedMotion(prefersReducedMotion: boolean) {
+    document.querySelectorAll<HTMLVideoElement>('.celari-anim video[autoplay]').forEach((video) => {
+      if (prefersReducedMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      }
+    });
+  }
+
+  syncReducedMotion(reducedMotionQuery.matches);
+  reducedMotionQuery.addEventListener('change', (event) => {
+    syncReducedMotion(event.matches);
+  });
+
+  if (!Object.hasOwn(HTMLMediaElement.prototype, 'loading')) {
+    const lazyVideos = document.querySelectorAll<HTMLVideoElement>('.celari-anim video[loading="lazy"]');
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const video = entry.target as HTMLVideoElement;
+
+          if (video.dataset.poster) {
+            video.poster = video.dataset.poster;
+            delete video.dataset.poster;
+          }
+          if (video.dataset.preload) {
+            video.preload = video.dataset.preload as '' | 'none' | 'metadata' | 'auto';
+            delete video.dataset.preload;
+          }
+          for (const source of video.querySelectorAll<HTMLSourceElement>('source[data-src]')) {
+            if (source.dataset.src) {
+              source.src = source.dataset.src;
+              delete source.dataset.src;
+            }
+          }
+
+          video.load();
+          if (video.hasAttribute('autoplay') && !reducedMotionQuery.matches) {
+            video.play().catch(() => {});
+          }
+          obs.unobserve(video);
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+
+    lazyVideos.forEach((video) => {
+      if (video.dataset.celariLazyBound === '1') return;
+      video.dataset.celariLazyBound = '1';
+      if (video.hasAttribute('poster')) {
+        video.dataset.poster = video.getAttribute('poster') ?? '';
+        video.removeAttribute('poster');
+      }
+      const preload = video.getAttribute('preload');
+      if (preload && preload !== 'none') {
+        video.dataset.preload = preload;
+      }
+      video.preload = 'none';
+      for (const source of video.querySelectorAll<HTMLSourceElement>('source[src]')) {
+        source.dataset.src = source.getAttribute('src') ?? '';
+        source.removeAttribute('src');
+      }
+      observer.observe(video);
+    });
+  }
+</script>

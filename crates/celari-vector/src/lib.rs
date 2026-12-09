@@ -22,8 +22,8 @@ pub use eraser::{
 };
 pub use error::VectorError;
 pub use paint_bucket::{
-    GapCloseSize, PaintBucketHit, Phase3BPlanarFloodFillStub, PlanarFloodFill, apply_paint_bucket,
-    find_fill_target,
+    GapCloseSize, PaintBucketAction, PaintBucketHit, Phase3BPlanarFloodFillStub, PlanarFloodFill,
+    apply_paint_bucket, find_fill_target, resolve_paint_bucket,
 };
 pub use pencil::{
     RawSample, StabilizerConfig, StrokeStabilizer, fit_polyline_to_bezpath, stabilize_and_fit,

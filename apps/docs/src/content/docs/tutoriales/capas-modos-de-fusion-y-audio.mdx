@@ -1,0 +1,66 @@
+---
+title: Capas, modos de fusión y audio
+description: Organiza tu escena con capas en orden Z invertido, aplica modos de fusión y sincroniza pistas de audio con visualización de forma de onda.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import audioCapas from '../../../assets/screenshots/10-audio-y-capas-timeline.png';
+
+Separar fondos, personajes, efectos y pistas de voz en capas independientes evita ediciones accidentales y permite aprovechar los modos de fusión y la sincronización de audio al sample.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/capas-modos-de-fusion-y-audio.mp4"
+  poster="/videos/capas-modos-de-fusion-y-audio-poster.jpg"
+  title="Orden Z invertido, modos de fusión y scrubbing de audio"
+  duration="0:08"
+  caption="Cómo se apilan las capas de primer plano a fondo, el efecto de Multiply y Screen sobre Trazos y la lectura de la forma de onda."
+/>
+
+<Screenshot
+  src={audioCapas}
+  alt="Línea de Tiempo multicapa mostrando controles de capa, modo de fusión Multiply y forma de onda de audio"
+  caption="Pila de capas con orden Z invertido (las capas superiores se dibujan delante), modo de fusión Multiply (Mul) y forma de onda de audio en verde azulado (#4DB6AC)."
+/>
+
+## Cómo funciona la pila de capas
+
+En Celari, la lista **CAPAS** sigue el **orden Z invertido** tradicional de los editores de animación:
+
+- **La fila superior de la lista** es la capa de **primer plano** (se dibuja encima de todo).
+- **Las filas inferiores** quedan detrás en el escenario.
+
+Cada fila dispone de controles rápidos de izquierda a derecha:
+
+1. **Icono de tipo y nombre**: `●` para capas vectoriales normales y `♪` para capas de audio. Haz clic en el nombre para convertir esa capa en la **capa activa**.
+2. **Visibilidad (`👁` / `—`)**: oculta o muestra la capa en el escenario durante la edición.
+3. **Bloqueo (`🔒` / `🔓`)**: bloquea la capa para impedir que tus herramientas seleccionen o modifiquen sus objetos por accidente.
+4. **Modo contorno (`▢` / `▣`)**: dibuja los objetos de esa capa únicamente como silueta de contorno, muy útil para ver capas que hay debajo.
+5. **Modo de fusión**: selector desplegable compacto (`N` Normal, `Mul` Multiply, `Scr` Screen, `Add` Add, `Ovl` Overlay, `Drk` Darken, `Lgt` Lighten).
+6. **Reordenar y eliminar (`↑`, `↓`, `×`)**: sube o baja la capa en el orden Z, o elimínala (siempre debe quedar al menos una capa en la escena).
+
+## Importar y sincronizar audio
+
+<Steps>
+1. **Coloca el cabezal en el fotograma de inicio**
+
+   Sitúa el cabezal naranja de la Línea de Tiempo en el fotograma donde quieres que empiece la locución o música.
+
+2. **Importa tu pista de audio**
+
+   Haz clic en **+ Audio** en la barra de transporte de la Línea de Tiempo (o en **Importar Audio (WAV/MP3/OGG/FLAC)...** dentro de la **Biblioteca**). Celari soporta archivos **WAV, MP3, OGG y FLAC**.
+
+3. **Trabaja con la forma de onda y el scrubbing**
+
+   - Celari crea automáticamente una capa de audio en la base de la pila con la duración exacta en fotogramas y dibuja la **forma de onda (`#4DB6AC`)** directamente dentro de la pista.
+   - Al arrastrar el cabezal o moverte con <Kbd keys={[',']} /> y <Kbd keys={['.']} />, el motor de audio ejecuta *scrubbing* suave para que puedas alinear diálogos y golpes de sonido al fotograma exacto.
+   - Durante la reproducción con <Kbd keys={['Enter']} />, el reloj maestro de audio gobierna el avance de fotogramas para evitar desincronizaciones.
+</Steps>
+
+<Aside type="tip">
+  Todo el audio y las imágenes importadas se incrustan automáticamente dentro del archivo `.clr` cuando guardas el proyecto, así que no perderás enlaces al mover tu proyecto a otro equipo.
+</Aside>

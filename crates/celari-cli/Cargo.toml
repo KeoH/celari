@@ -1,0 +1,32 @@
+[package]
+name = "celari-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Headless CLI and programmatic automation layer for AI agents controlling Celari"
+
+[lib]
+name = "celari_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "celari-cli"
+path = "src/main.rs"
+
+[dependencies]
+celari-audio.workspace = true
+celari-export.workspace = true
+celari-model.workspace = true
+celari-render.workspace = true
+celari-timeline.workspace = true
+celari-vector.workspace = true
+image.workspace = true
+kurbo.workspace = true
+peniko.workspace = true
+png.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+uuid.workspace = true

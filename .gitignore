@@ -1,4 +1,9 @@
 /target
+/dist
 *.clr.tmp
 *.rs.bk
 .DS_Store
+apps/docs/node_modules
+apps/docs/dist
+apps/docs/.astro
+apps/docs/hyperframes/*/assets/vendor

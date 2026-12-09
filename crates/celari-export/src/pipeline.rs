@@ -278,3 +278,22 @@ pub(crate) fn format_sample_rate_tag(sample_rate: u32) -> String {
         format!("{sample_rate}hz")
     }
 }
+
+/// Writes an 8-bit straight-alpha RGBA PNG image to `path`.
+pub(crate) fn write_rgba8_png(
+    path: &Path,
+    width: u32,
+    height: u32,
+    rgba: &[u8],
+) -> Result<(), ExportError> {
+    let file = File::create(path)?;
+    let w = BufWriter::with_capacity(64 * 1024, file);
+    let mut encoder = png::Encoder::new(w, width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    encoder.set_source_srgb(png::SrgbRenderingIntent::Perceptual);
+    let mut writer = encoder.write_header()?;
+    writer.write_image_data(rgba)?;
+    writer.finish()?;
+    Ok(())
+}

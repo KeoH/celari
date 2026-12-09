@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "94d11b53-3926-4ca1-b671-be8902e118e0",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/94d11b53-3926-4ca1-b671-be8902e118e0/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "4e7043d306ae3105346e6f3f78e86379176eec0481577c944e589629bdbe830f",
+      "content": "/home/keoh/.cache/hyperframes/history/94d11b53-3926-4ca1-b671-be8902e118e0/blobs/4e/4e7043d306ae3105346e6f3f78e86379176eec0481577c944e589629bdbe830f"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "029c5783-d68e-43eb-a46a-c6db036baad5",
+      "completedAt": 1795569361557,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/edicion-de-nodos-y-transformaciones.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

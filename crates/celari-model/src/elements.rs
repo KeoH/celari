@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ids::{AudioAssetId, BitmapAssetId, ClipId, ElementId, FolderId, SymbolId};
+use crate::ids::{
+    AudioAssetId, BitmapAssetId, ClipId, ElementId, ExternalLibraryId, FolderId, SymbolId,
+};
 use crate::project::{BlendMode, ColorRef};
 use crate::timeline::Timeline;
 
@@ -188,6 +190,13 @@ pub enum SymbolKind {
     MovieClip,
 }
 
+/// Link pointing a local [`Symbol`] back to its master definition in an external library.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SymbolSourceLink {
+    pub library_id: ExternalLibraryId,
+    pub source_symbol_id: SymbolId,
+}
+
 /// Reusable animated or static symbol stored in the project library.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Symbol {
@@ -197,6 +206,8 @@ pub struct Symbol {
     pub timeline: Timeline,
     pub pivot: [f64; 2],
     pub folder_id: Option<FolderId>,
+    #[serde(default)]
+    pub source_link: Option<SymbolSourceLink>,
 }
 
 /// Playback mode for an instance of a graphic symbol.

@@ -1,0 +1,18 @@
+---
+interface Props {
+  keys: string[];
+}
+
+const { keys } = Astro.props;
+---
+
+<span class="celari-kbd-group">
+  {
+    keys.map((key, idx) => (
+      <>
+        {idx > 0 && <span class="celari-kbd-sep">+</span>}
+        <kbd class="celari-kbd">{key}</kbd>
+      </>
+    ))
+  }
+</span>

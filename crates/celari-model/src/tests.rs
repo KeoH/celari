@@ -434,6 +434,7 @@ fn command_history_and_alpha1_commands() {
                 id: swatch_id,
                 name: "Jacket".to_string(),
                 color: ColorRgba8::from_rgb(200, 50, 50),
+                source_link: None,
             })),
             &mut project,
         )
@@ -446,6 +447,7 @@ fn command_history_and_alpha1_commands() {
                 id: swatch_id,
                 name: "Jacket v2".to_string(),
                 color: ColorRgba8::from_rgb(50, 200, 50),
+                source_link: None,
             })),
             &mut project,
         )
@@ -602,6 +604,7 @@ fn clr_save_load_roundtrip_and_version_check() {
             },
             pivot: [0.0, 0.0],
             folder_id: None,
+            source_link: None,
         },
     );
 

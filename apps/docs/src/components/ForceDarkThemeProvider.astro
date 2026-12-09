@@ -1,0 +1,15 @@
+---
+// Proveedor de tema forzado exclusivamente a modo oscuro (sin modo claro ni FOUC).
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme = 'dark';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('starlight-theme');
+    }
+  } catch {}
+  window.StarlightThemeProvider = {
+    updatePickers() {},
+  };
+</script>

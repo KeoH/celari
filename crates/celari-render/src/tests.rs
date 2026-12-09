@@ -154,6 +154,7 @@ fn color_effect_brightness_tint_and_alpha() {
             id: swatch_id,
             name: "Red".to_string(),
             color: ColorRgba8::new(255, 0, 0, 255),
+            source_link: None,
         },
     );
     let tinted = apply_color_effect(

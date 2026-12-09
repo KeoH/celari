@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "historyId": "c9ebe90d-d89e-4ab1-8981-7175080bd435",
+  "currentRevision": "3f70f772-c8cc-4bf0-81d0-93676391cc6d",
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/c9ebe90d-d89e-4ab1-8981-7175080bd435/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "3dc476f13299735c0bc2e956e3f43578b3edaecfcfc491265db5a2dc87c4db78",
+      "content": "/home/keoh/.cache/hyperframes/history/c9ebe90d-d89e-4ab1-8981-7175080bd435/blobs/3d/3dc476f13299735c0bc2e956e3f43578b3edaecfcfc491265db5a2dc87c4db78"
+    }
+  },
+  "revisions": {
+    "3f70f772-c8cc-4bf0-81d0-93676391cc6d": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795569439305,
+      "endedAt": 1795569439309,
+      "files": {
+        "index.html": {
+          "before": "/home/keoh/.cache/hyperframes/history/c9ebe90d-d89e-4ab1-8981-7175080bd435/blobs/7d/7d0975b6b8c776d9374e8372070b6d87e281419b4f00d2402c1b2802920b0873",
+          "after": "/home/keoh/.cache/hyperframes/history/c9ebe90d-d89e-4ab1-8981-7175080bd435/blobs/3d/3dc476f13299735c0bc2e956e3f43578b3edaecfcfc491265db5a2dc87c4db78"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "7d2df164-aee3-415b-b26a-323846bda2d0",
+      "completedAt": 1795569443177,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/capas-modos-de-fusion-y-audio.mp4",
+      "status": "completed",
+      "revision": "3f70f772-c8cc-4bf0-81d0-93676391cc6d"
+    },
+    "retainedRevisions": [
+      "3f70f772-c8cc-4bf0-81d0-93676391cc6d"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Celari Studio
+Comment=Estudio de animación vectorial 2D
+Exec=celari-app
+Icon=celari
+Terminal=false
+Categories=Graphics;2DGraphics;VectorGraphics;AudioVideo;
+StartupWMClass=celari

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "859060d7-792f-4300-b9b0-224bfd9e254f",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/859060d7-792f-4300-b9b0-224bfd9e254f/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "050fbd9b8dcb1afef3e43f9a755e9db010c356633a5f83323f48e903543290ba",
+      "content": "/home/keoh/.cache/hyperframes/history/859060d7-792f-4300-b9b0-224bfd9e254f/blobs/05/050fbd9b8dcb1afef3e43f9a755e9db010c356633a5f83323f48e903543290ba"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "f91b51e4-2cfb-472b-98e1-1580efc1995b",
+      "completedAt": 1795569382035,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/simbolos-biblioteca-y-paletas-vinculadas.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

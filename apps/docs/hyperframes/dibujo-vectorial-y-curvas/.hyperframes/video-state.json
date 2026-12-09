@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "historyId": "6f0f022c-3218-4f30-8f0b-0409e599d04f",
+  "currentRevision": "184165b4-8ac5-4761-8b32-662e19e3e091",
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/6f0f022c-3218-4f30-8f0b-0409e599d04f/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "dc5eaf2fdb0447e2e334c4de0ca2f13a3f906fcf7ea430b4aedca8c508e98541",
+      "content": "/home/keoh/.cache/hyperframes/history/6f0f022c-3218-4f30-8f0b-0409e599d04f/blobs/dc/dc5eaf2fdb0447e2e334c4de0ca2f13a3f906fcf7ea430b4aedca8c508e98541"
+    }
+  },
+  "revisions": {
+    "184165b4-8ac5-4761-8b32-662e19e3e091": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795569433958,
+      "endedAt": 1795569433962,
+      "files": {
+        "index.html": {
+          "before": "/home/keoh/.cache/hyperframes/history/6f0f022c-3218-4f30-8f0b-0409e599d04f/blobs/59/59df8d1289ed8bd00eda4554b03c003c21fcddef5075089c70bc64b724d392e4",
+          "after": "/home/keoh/.cache/hyperframes/history/6f0f022c-3218-4f30-8f0b-0409e599d04f/blobs/dc/dc5eaf2fdb0447e2e334c4de0ca2f13a3f906fcf7ea430b4aedca8c508e98541"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "b03e54cc-ecfd-4ea1-8ae2-fbe128b22ef2",
+      "completedAt": 1795569437628,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/dibujo-vectorial-y-curvas.mp4",
+      "status": "completed",
+      "revision": "184165b4-8ac5-4761-8b32-662e19e3e091"
+    },
+    "retainedRevisions": [
+      "184165b4-8ac5-4761-8b32-662e19e3e091"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -8,6 +8,7 @@ members = [
     "crates/celari-render",
     "crates/celari-export",
     "crates/celari-app",
+    "crates/celari-cli",
 ]
 
 [workspace.package]

@@ -1,0 +1,63 @@
+---
+title: Interpolación Classic Tween y curvas Ease
+description: Cómo interpolar posición, escala, rotación y sesgo automáticamente entre dos fotogramas clave y personalizar la aceleración con el editor Bézier.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Screenshot from '../../../components/Screenshot.astro';
+import TutorialAnimation from '../../../components/TutorialAnimation.astro';
+import Kbd from '../../../components/Kbd.astro';
+import classicTween from '../../../assets/screenshots/08-classic-tween-curva-ease.png';
+
+Cuando necesitas mover, escalar o rotar un objeto de forma fluida a lo largo de varios segundos, no hace falta animar cada fotograma a mano: **Classic Tween** interpola automáticamente las transformaciones entre un fotograma clave de origen y el siguiente fotograma clave de la misma capa.
+
+## Animación explicativa
+
+<TutorialAnimation
+  src="/videos/interpolacion-classic-tween-y-easing.mp4"
+  poster="/videos/interpolacion-classic-tween-y-easing-poster.jpg"
+  title="Comparación entre interpolación Lineal y Curva Ease In-Out"
+  duration="0:09"
+  caption="Observa cómo cambia el espaciado entre fotogramas al mover los tiradores P1/P2 del editor Bézier de una recta lineal a una curva en S."
+/>
+
+<Screenshot
+  src={classicTween}
+  alt="Classic Tween activo en la Línea de Tiempo con el editor visual de Curva Ease en el Inspector"
+  caption="Tramo interpolado en violeta (#818CF8) en la Línea de Tiempo y tarjeta INTERPOLACIÓN · CURVA EASE en el panel Propiedades."
+/>
+
+## Cómo crear y configurar un Classic Tween
+
+<Steps>
+1. **Coloca tu elemento en el fotograma clave inicial**
+
+   Dibuja una forma o instancia un Símbolo en el fotograma `1` (índice `0`).
+
+2. **Extiende el tiempo y crea el fotograma clave final**
+
+   Haz clic en el fotograma `25` de la misma capa (o avanza hasta ahí) y pulsa <Kbd keys={['F6']} /> para crear el segundo fotograma clave. Con **Selección** (<Kbd keys={['V']} />) o **Transformación Libre** (<Kbd keys={['Q']} />), mueve, escala o rota el objeto a su pose final.
+
+3. **Activa la interpolación en el primer fotograma clave**
+
+   Sitúa el cabezal en cualquier punto del primer tramo (por ejemplo en el fotograma `1` o `12`) y elige una de estas dos vías:
+   - En el Inspector derecho (**Propiedades**), dentro de **INTERPOLACIÓN · CURVA EASE**, marca la casilla **Classic Tween activo**.
+   - O haz clic derecho sobre el tramo en la Línea de Tiempo y pulsa **Crear Classic Tween**.
+
+   La celda del tramo se iluminará en **índigo translúcido con una flecha horizontal continua** indicando que el tramo está interpolado.
+
+4. **Elige un preajuste o edita la Curva Ease**
+
+   En el bloque **INTERPOLACIÓN · CURVA EASE** del Inspector tienes:
+   - **Preajustes rápidos**: `Lineal`, `In`, `Out` e `In-Out`.
+   - **Giros extra (`-10` a `10`)**: añade rotaciones completas adicionales sobre la interpolación angular (positivo en sentido horario, negativo en antihorario).
+   - **Editor visual de curva cúbica Bézier**: arrastra directamente los dos puntos de control ámbar (`P1` y `P2`) dentro del gráfico para crear aceleraciones personalizadas, incluyendo curvas con ligero rebote o anticipación (*overshoot*).
+</Steps>
+
+<Aside type="tip">
+  Arrastra el cabezal por la regla superior de la Línea de Tiempo para previsualizar el recorrido cuadro a cuadro con el easing aplicado en tiempo real.
+</Aside>
+
+## Quitar un Classic Tween
+
+Si quieres volver a una transición por corte directo (sin interpolación), desmarca **Classic Tween activo** en el Inspector o haz clic derecho en el tramo y selecciona **Quitar Classic Tween**.

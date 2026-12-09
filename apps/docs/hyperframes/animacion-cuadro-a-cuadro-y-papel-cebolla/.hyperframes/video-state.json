@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "historyId": "6d7b333f-1ab0-441f-9619-884370a353c6",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+      "content": "/home/keoh/.cache/hyperframes/history/6d7b333f-1ab0-441f-9619-884370a353c6/blobs/3d/3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    },
+    "index.html": {
+      "hash": "6932db429486ef70e610abb0b113f97e33006e6636ced2d0b4605c7da965a47d",
+      "content": "/home/keoh/.cache/hyperframes/history/6d7b333f-1ab0-441f-9619-884370a353c6/blobs/69/6932db429486ef70e610abb0b113f97e33006e6636ced2d0b4605c7da965a47d"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "2a650610-e4f2-41b1-9e0d-6f9d787a469b",
+      "completedAt": 1795569368169,
+      "output": "/home/keoh/Proyectos/celari/apps/docs/public/videos/animacion-cuadro-a-cuadro-y-papel-cebolla.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

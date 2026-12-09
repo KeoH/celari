@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Dibujo vectorial y curvas</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+      }
+      .bg-canvas {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 35%, #1d212a 0%, #13151a 75%);
+      }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .brand-pill {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #232730;
+        color: #e5904d;
+        font-size: 13px;
+      }
+      .step-pills {
+        display: flex;
+        gap: 10px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .step-pill {
+        padding: 5px 12px;
+        border-radius: 6px;
+        background: #232730;
+        color: #9ca3b2;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .workspace {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 76px 1fr 270px;
+        gap: 16px;
+      }
+      .toolbar {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .tool-btn {
+        width: 48px;
+        height: 44px;
+        border-radius: 8px;
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: #9ca3b2;
+      }
+      .tool-btn strong {
+        font-size: 15px;
+        color: #e7e9ee;
+      }
+      .stage-wrap {
+        position: relative;
+        background: #0f1116;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .stage-sheet {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #f8f8fa;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .stage-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .cursor-dot {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(229, 144, 77, 0.25);
+        border: 2.5px solid #e5904d;
+        pointer-events: none;
+      }
+      .inspector {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card {
+        background: #232730;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-title {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #9ca3b2;
+        text-transform: uppercase;
+      }
+      .prop-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+      }
+      .swatch-chip {
+        width: 26px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .hint-box {
+        font-size: 13px;
+        line-height: 1.45;
+        color: #d4d8e2;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <div class="brand">
+            <span class="brand-pill">Celari</span>
+            <span>Dibujo vectorial y curvado directo</span>
+          </div>
+          <div class="step-pills">
+            <span id="pill-1" class="step-pill">1. Rectángulo (R)</span>
+            <span id="pill-2" class="step-pill">2. Curvar borde (V)</span>
+            <span id="pill-3" class="step-pill">3. Relleno (K)</span>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <aside class="toolbar">
+            <div id="tool-v" class="tool-btn"><strong>V</strong><span>Selec.</span></div>
+            <div id="tool-r" class="tool-btn"><strong>R</strong><span>Rect.</span></div>
+            <div id="tool-k" class="tool-btn"><strong>K</strong><span>Bote</span></div>
+          </aside>
+
+          <main class="stage-wrap">
+            <div class="stage-sheet">
+              <svg class="stage-svg" viewBox="0 0 760 520" fill="none">
+                <path
+                  id="shape-main"
+                  d="M 180 170 L 580 170 L 580 390 L 180 390 Z"
+                  fill="#E5904D"
+                  stroke="#181B22"
+                  stroke-width="7"
+                  stroke-linejoin="round"
+                />
+                <circle id="edge-ring" cx="380" cy="170" r="11" stroke="#E5904D" stroke-width="3.5" fill="rgba(229,144,77,0.22)" />
+                <path
+                  id="curve-guide"
+                  d="M 180 170 Q 380 55 580 170"
+                  stroke="#E5904D"
+                  stroke-width="2.5"
+                  stroke-dasharray="7 6"
+                />
+              </svg>
+              <div id="cursor" class="cursor-dot"></div>
+            </div>
+          </main>
+
+          <aside class="inspector">
+            <div class="card">
+              <span class="card-title">Estilo de forma</span>
+              <div class="prop-row">
+                <span>Relleno</span>
+                <span id="fill-chip" class="swatch-chip" style="background: #e5904d;"></span>
+              </div>
+              <div class="prop-row">
+                <span>Trazo</span>
+                <span class="swatch-chip" style="background: #181b22;"></span>
+              </div>
+              <div class="prop-row">
+                <span>Grosor</span>
+                <span style="font-family: 'JetBrains Mono', monospace;">7.0 px</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <span class="card-title">Acción actual</span>
+              <p id="hint-1" class="hint-box">Arrastra con <strong>R</strong> para trazar una figura vectorial independiente.</p>
+              <p id="hint-2" class="hint-box">Con <strong>V</strong>, acerca el cursor a cualquier borde y arrastra para curvarlo sin tiradores.</p>
+              <p id="hint-3" class="hint-box">Con <strong>K</strong> (Bote de Pintura), haz clic dentro para recolorear solo el relleno.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const shape = document.getElementById("shape-main");
+      const bendState = { cy: 170 };
+      const applyBend = () => {
+        shape.setAttribute(
+          "d",
+          `M 180 170 Q 380 ${bendState.cy.toFixed(1)} 580 170 L 580 390 L 180 390 Z`,
+        );
+      };
+
+      gsap.set("#hint-2", { display: "none" });
+      gsap.set("#hint-3", { display: "none" });
+      gsap.set("#edge-ring", { opacity: 0 });
+      gsap.set("#curve-guide", { opacity: 0 });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Paso 1: Trazar rectángulo (0.0 -> 2.3s)
+      tl.fromTo("#pill-1", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2" }, { borderColor: "#e5904d", color: "#e5904d", duration: 0.2 }, 0);
+      tl.fromTo("#tool-r", { borderColor: "rgba(255,255,255,0.08)" }, { borderColor: "#e5904d", backgroundColor: "rgba(229,144,77,0.18)", duration: 0.2 }, 0);
+      tl.fromTo("#shape-main", { opacity: 0, scale: 0.15, transformOrigin: "180px 170px" }, { opacity: 1, scale: 1, duration: 1.3, ease: "power2.out" }, 0.35);
+      tl.fromTo("#cursor", { x: 185, y: 165, opacity: 0 }, { x: 560, y: 375, opacity: 1, duration: 1.3, ease: "power2.out" }, 0.35);
+
+      // Paso 2: Selección (V) y curvado directo del borde superior (2.4 -> 5.4s)
+      tl.to("#pill-1", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2", duration: 0.2 }, 2.4);
+      tl.to("#tool-r", { borderColor: "rgba(255,255,255,0.08)", backgroundColor: "#232730", duration: 0.2 }, 2.4);
+      tl.to("#pill-2", { borderColor: "#e5904d", color: "#e5904d", duration: 0.2 }, 2.4);
+      tl.to("#tool-v", { borderColor: "#e5904d", backgroundColor: "rgba(229,144,77,0.18)", duration: 0.2 }, 2.4);
+      tl.set("#hint-1", { display: "none" }, 2.4);
+      tl.set("#hint-2", { display: "block" }, 2.4);
+
+      tl.to("#cursor", { x: 370, y: 158, duration: 0.65, ease: "power2.inOut" }, 2.5);
+      tl.to("#edge-ring", { opacity: 1, duration: 0.2 }, 3.1);
+      tl.to("#curve-guide", { opacity: 0.7, duration: 0.2 }, 3.25);
+      tl.to("#cursor", { x: 370, y: 100, duration: 1.4, ease: "power2.inOut" }, 3.35);
+      tl.to("#edge-ring", { attr: { cy: 112 }, duration: 1.4, ease: "power2.inOut" }, 3.35);
+      tl.to(bendState, { cy: 55, duration: 1.4, ease: "power2.inOut", onUpdate: applyBend }, 3.35);
+      tl.to("#edge-ring", { opacity: 0, duration: 0.25 }, 4.9);
+      tl.to("#curve-guide", { opacity: 0, duration: 0.25 }, 4.9);
+
+      // Paso 3: Bote de Pintura (K) recoloreando el relleno (5.4 -> 8.0s)
+      tl.to("#pill-2", { borderColor: "rgba(255,255,255,0.08)", color: "#9ca3b2", duration: 0.2 }, 5.4);
+      tl.to("#tool-v", { borderColor: "rgba(255,255,255,0.08)", backgroundColor: "#232730", duration: 0.2 }, 5.4);
+      tl.to("#pill-3", { borderColor: "#4db6ac", color: "#4db6ac", duration: 0.2 }, 5.4);
+      tl.to("#tool-k", { borderColor: "#4db6ac", backgroundColor: "rgba(77,182,172,0.18)", duration: 0.2 }, 5.4);
+      tl.set("#hint-2", { display: "none" }, 5.4);
+      tl.set("#hint-3", { display: "block" }, 5.4);
+
+      tl.to("#cursor", { x: 370, y: 275, duration: 0.75, ease: "power2.inOut" }, 5.55);
+      tl.fromTo("#cursor", { scale: 1 }, { scale: 1.45, duration: 0.16, yoyo: true, repeat: 1 }, 6.35);
+      tl.to("#shape-main", { attr: { fill: "#4DB6AC" }, duration: 0.25 }, 6.42);
+      tl.to("#fill-chip", { backgroundColor: "#4DB6AC", duration: 0.25 }, 6.42);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

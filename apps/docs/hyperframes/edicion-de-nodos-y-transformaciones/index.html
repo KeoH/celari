@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Celari — Transformación Libre y Subselección</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #13151a;
+        font-family: Inter, sans-serif;
+        color: #e7e9ee;
+      }
+      #root { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+      .bg-canvas { position: absolute; inset: 0; background: #13151a; }
+      .safe-frame {
+        position: absolute;
+        inset: 44px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+      }
+      .title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+      .badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: #232730;
+        color: #e5904d;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+      }
+      .panels {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .panel {
+        background: #1b1e25;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .panel-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .panel-top h2 { font-size: 15px; font-weight: 700; }
+      .mono-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        padding: 4px 9px;
+        border-radius: 6px;
+        background: #232730;
+        color: #e5904d;
+        border: 1px solid rgba(229, 144, 77, 0.35);
+      }
+      .canvas-box {
+        flex: 1;
+        background: #f8f8fa;
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+      .panel-note {
+        font-size: 13px;
+        color: #9ca3b2;
+        line-height: 1.4;
+      }
+      .cursor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(229, 144, 77, 0.25);
+        border: 2.5px solid #e5904d;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="8"
+      data-width="1280"
+      data-height="720"
+      data-fps="30"
+    >
+      <div class="bg-canvas"></div>
+      <div id="scene-main" class="clip safe-frame" data-start="0" data-duration="8" data-track-index="0">
+        <header class="header">
+          <div class="title">
+            <span class="badge">Q / A</span>
+            <span>Transformación Libre y Subselección Bézier</span>
+          </div>
+          <span id="phase-label" class="badge">Fase 1: Pivote y Rotación (Q)</span>
+        </header>
+
+        <div class="panels">
+          <section id="panel-q" class="panel">
+            <div class="panel-top">
+              <h2>Transformación Libre (Q)</h2>
+              <span id="rot-readout" class="mono-pill">Rot: 0° · Pivote: centro</span>
+            </div>
+            <div class="canvas-box">
+              <svg viewBox="0 0 540 420" width="100%" height="100%" fill="none">
+                <g id="ft-group">
+                  <rect x="190" y="130" width="160" height="160" rx="22" fill="#E5904D" stroke="#181B22" stroke-width="6" />
+                  <rect x="184" y="124" width="172" height="172" stroke="#E5904D" stroke-width="2" />
+                  <line x1="270" y1="124" x2="270" y2="92" stroke="#E5904D" stroke-width="2" />
+                  <circle cx="270" cy="88" r="6" fill="#E5904D" />
+                  <rect x="179" y="119" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2" />
+                  <rect x="351" y="119" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2" />
+                  <rect x="179" y="291" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2" />
+                  <rect x="351" y="291" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2" />
+                </g>
+                <circle id="ft-pivot" cx="270" cy="210" r="7" fill="#FFFFFF" stroke="#E5904D" stroke-width="3" />
+              </svg>
+              <div id="cursor-q" class="cursor"></div>
+            </div>
+            <p class="panel-note">Desplaza el punto de pivote blanco a una esquina o articulación antes de rotar o escalar el objeto.</p>
+          </section>
+
+          <section id="panel-a" class="panel">
+            <div class="panel-top">
+              <h2>Subselección de nodos (A)</h2>
+              <span class="mono-pill">Anclas + Tangentes</span>
+            </div>
+            <div class="canvas-box">
+              <svg viewBox="0 0 540 420" width="100%" height="100%" fill="none">
+                <path
+                  id="sub-path"
+                  d="M 270 110 C 375 110, 420 175, 410 245 C 400 315, 340 345, 270 345 C 185 345, 130 295, 130 220 C 130 150, 185 110, 270 110 Z"
+                  fill="#FEE6CC"
+                  stroke="#E5904D"
+                  stroke-width="6"
+                />
+                <line id="tan-line" x1="270" y1="110" x2="375" y2="110" stroke="#525866" stroke-width="2" />
+                <circle id="tan-handle" cx="375" cy="110" r="6" fill="#E5904D" />
+                <rect x="265" y="105" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2.2" />
+                <rect x="405" y="240" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2.2" />
+                <rect x="265" y="340" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2.2" />
+                <rect x="125" y="215" width="10" height="10" fill="#FFFFFF" stroke="#E5904D" stroke-width="2.2" />
+              </svg>
+              <div id="cursor-a" class="cursor"></div>
+            </div>
+            <p class="panel-note">Arrastra los cuadrados blancos (anclas) y los círculos ámbar (tangentes) para esculpir la silueta Bézier.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script>
+      const readout = document.getElementById("rot-readout");
+      const phaseLabel = document.getElementById("phase-label");
+      const subPath = document.getElementById("sub-path");
+      const tanLine = document.getElementById("tan-line");
+      const tanHandle = document.getElementById("tan-handle");
+
+      const rotState = { deg: 0, label: "centro" };
+      const bezState = { hx: 375, hy: 110 };
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Fase 1 (0 -> 4s): Mover pivote y rotar en Transformación Libre (Q)
+      tl.fromTo("#panel-q", { borderColor: "rgba(255,255,255,0.08)" }, { borderColor: "#e5904d", duration: 0.2 }, 0);
+      tl.fromTo("#panel-a", { opacity: 0.45 }, { opacity: 0.45, duration: 0.2 }, 0);
+      tl.fromTo("#cursor-a", { opacity: 0 }, { opacity: 0, duration: 0.2 }, 0);
+
+      tl.fromTo("#cursor-q", { x: 260, y: 200, opacity: 0 }, { x: 260, y: 200, opacity: 1, duration: 0.3 }, 0.2);
+      tl.to("#cursor-q", { x: 180, y: 282, duration: 1.0, ease: "power2.inOut" }, 0.7);
+      tl.to("#ft-pivot", { attr: { cx: 190, cy: 290 }, duration: 1.0, ease: "power2.inOut" }, 0.7);
+      tl.call(() => {
+        rotState.label = "esquina";
+        readout.textContent = `Rot: ${Math.round(rotState.deg)}° · Pivote: ${rotState.label}`;
+      }, null, 1.7);
+
+      tl.to("#cursor-q", { x: 260, y: 78, duration: 0.55, ease: "power2.inOut" }, 1.85);
+      tl.to("#ft-group", {
+        rotation: 26,
+        svgOrigin: "190 290",
+        duration: 1.4,
+        ease: "power2.inOut",
+      }, 2.45);
+      tl.to("#cursor-q", { x: 350, y: 105, duration: 1.4, ease: "power2.inOut" }, 2.45);
+      tl.to(rotState, {
+        deg: 26,
+        duration: 1.4,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          readout.textContent = `Rot: ${Math.round(rotState.deg)}° · Pivote: esquina`;
+        },
+      }, 2.45);
+
+      // Fase 2 (4.1 -> 8s): Subselección Bézier (A)
+      tl.to("#panel-q", { borderColor: "rgba(255,255,255,0.08)", opacity: 0.5, duration: 0.3 }, 4.1);
+      tl.to("#cursor-q", { opacity: 0, duration: 0.2 }, 4.1);
+      tl.to("#panel-a", { opacity: 1, borderColor: "#e5904d", duration: 0.3 }, 4.1);
+      tl.call(() => {
+        phaseLabel.textContent = "Fase 2: Nodos y tangentes Bézier (A)";
+      }, null, 4.1);
+
+      tl.fromTo("#cursor-a", { x: 365, y: 100, opacity: 0 }, { x: 365, y: 100, opacity: 1, duration: 0.3 }, 4.3);
+      tl.to("#cursor-a", { x: 435, y: 52, duration: 1.6, ease: "power2.inOut" }, 4.8);
+      tl.to(bezState, {
+        hx: 445,
+        hy: 62,
+        duration: 1.6,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          tanHandle.setAttribute("cx", bezState.hx.toFixed(1));
+          tanHandle.setAttribute("cy", bezState.hy.toFixed(1));
+          tanLine.setAttribute("x2", bezState.hx.toFixed(1));
+          tanLine.setAttribute("y2", bezState.hy.toFixed(1));
+          subPath.setAttribute(
+            "d",
+            `M 270 110 C ${bezState.hx.toFixed(1)} ${bezState.hy.toFixed(1)}, 420 175, 410 245 C 400 315, 340 345, 270 345 C 185 345, 130 295, 130 220 C 130 150, 185 110, 270 110 Z`,
+          );
+        },
+      }, 4.8);
+      tl.to("#cursor-a", { x: 350, y: 145, duration: 1.0, ease: "power2.inOut" }, 6.6);
+      tl.to(bezState, {
+        hx: 360,
+        hy: 155,
+        duration: 1.0,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          tanHandle.setAttribute("cx", bezState.hx.toFixed(1));
+          tanHandle.setAttribute("cy", bezState.hy.toFixed(1));
+          tanLine.setAttribute("x2", bezState.hx.toFixed(1));
+          tanLine.setAttribute("y2", bezState.hy.toFixed(1));
+          subPath.setAttribute(
+            "d",
+            `M 270 110 C ${bezState.hx.toFixed(1)} ${bezState.hy.toFixed(1)}, 420 175, 410 245 C 400 315, 340 345, 270 345 C 185 345, 130 295, 130 220 C 130 150, 185 110, 270 110 Z`,
+          );
+        },
+      }, 6.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>

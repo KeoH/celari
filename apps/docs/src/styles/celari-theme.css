@@ -1,0 +1,433 @@
+/* Tema único oscuro de Celari Docs (Grafito Suave) — optimizado para legibilidad y contraste WCAG AA/AAA */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+  color-scheme: dark;
+
+  /* Superficies y bordes */
+  --sl-color-bg: #12141a;
+  --sl-color-bg-nav: #181b23;
+  --sl-color-bg-sidebar: #161921;
+  --sl-color-bg-inline-code: #232836;
+  --sl-color-hairline-light: rgba(255, 255, 255, 0.1);
+  --sl-color-hairline: rgba(255, 255, 255, 0.14);
+  --sl-color-hairline-shade: rgba(0, 0, 0, 0.45);
+
+  /* Jerarquía tipográfica de alto contraste */
+  --sl-color-white: #f4f6fa;
+  --sl-color-text: #e4e8f0;
+  --sl-color-gray-1: #edf0f7;
+  --sl-color-gray-2: #c5ccd9;
+  --sl-color-gray-3: #9da6b8;
+  --sl-color-gray-4: #6f788a;
+  --sl-color-gray-5: #282d3b;
+  --sl-color-gray-6: #1b1f29;
+  --sl-color-black: #12141a;
+
+  /* Acento cálido de Celari (valores sólidos para evitar texto invisible en estados activos) */
+  --sl-color-accent-low: #3a2312;
+  --sl-color-accent: #e5904d;
+  --sl-color-accent-high: #f6bc76;
+  --sl-color-text-accent: #f6bc76;
+  --sl-color-text-invert: #12141a;
+  --sl-color-bg-accent: #e5904d;
+
+  /* Tokens semánticos propios de Celari */
+  --celari-tween: #818cf8;
+  --celari-audio: #4db6ac;
+  --celari-onion-prev: #e05a6d;
+  --celari-onion-next: #34b38a;
+  --celari-surface: #1f2430;
+  --celari-surface-hover: #282e3d;
+}
+
+/* Legibilidad del menú lateral y elemento activo */
+.sidebar-content a {
+  color: var(--sl-color-gray-2);
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-content a:hover,
+.sidebar-content a:focus-visible {
+  color: var(--sl-color-white);
+  background-color: var(--celari-surface);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus-visible {
+  background-color: var(--sl-color-accent);
+  color: #12141a;
+  font-weight: 700;
+}
+
+.sidebar-content summary .large {
+  color: var(--sl-color-white);
+  letter-spacing: 0.01em;
+}
+
+/* Tabla de contenidos derecha */
+starlight-toc a {
+  color: var(--sl-color-gray-2);
+}
+
+starlight-toc a:hover {
+  color: var(--sl-color-white);
+}
+
+starlight-toc a[aria-current='true'] {
+  color: var(--sl-color-text-accent);
+  font-weight: 600;
+}
+
+/* Tipografía, enlaces, código inline y tablas */
+.sl-markdown-content {
+  line-height: 1.72;
+  color: var(--sl-color-text);
+}
+
+.sl-markdown-content a:not([class]) {
+  color: var(--sl-color-text-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.sl-markdown-content a:not([class]):hover {
+  color: #ffd39c;
+}
+
+.sl-markdown-content code:not(pre code) {
+  background: var(--sl-color-bg-inline-code);
+  color: #f4f6fa;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  padding: 0.12rem 0.36rem;
+}
+
+.sl-markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sl-markdown-content th {
+  background: var(--celari-surface);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sl-markdown-content td,
+.sl-markdown-content th {
+  border-color: var(--sl-color-hairline);
+}
+
+.sl-markdown-content tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Botones principales del Hero y tarjetas */
+.sl-link-button.primary {
+  background-color: var(--sl-color-accent);
+  border-color: var(--sl-color-accent);
+  color: #12141a;
+  font-weight: 700;
+}
+
+.sl-link-button.primary:hover {
+  background-color: var(--sl-color-accent-high);
+  border-color: var(--sl-color-accent-high);
+  color: #12141a;
+}
+
+.sl-link-button.secondary {
+  border-color: var(--sl-color-hairline);
+  color: var(--sl-color-white);
+}
+
+.sl-link-button.secondary:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
+}
+
+/* Botón de menú móvil integrado al tema oscuro */
+starlight-menu-button button {
+  background-color: var(--celari-surface);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-hairline);
+  box-shadow: none;
+}
+
+starlight-menu-button button:hover,
+starlight-menu-button button:focus-visible {
+  background-color: var(--celari-surface-hover);
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
+}
+
+/* Enfoque accesible con teclado */
+:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+/* Badges de atajos de teclado */
+.celari-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: baseline;
+}
+
+.celari-kbd {
+  display: inline-block;
+  padding: 0.1rem 0.44rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.78em;
+  line-height: 1.4;
+  color: var(--sl-color-white);
+  background: var(--celari-surface);
+  border: 1px solid var(--sl-color-hairline);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+.celari-kbd-sep {
+  font-size: 0.8em;
+  color: var(--sl-color-gray-2);
+}
+
+/* Figuras, capturas y anotaciones numeradas */
+.celari-shot {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  background: var(--sl-color-bg-nav);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+}
+
+.celari-shot-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sl-color-black);
+  cursor: zoom-in;
+  position: relative;
+}
+
+.celari-shot-trigger:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+
+.celari-shot-trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.celari-shot-hint {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #f4f6fa;
+  background: rgba(18, 20, 26, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+.celari-shot-caption {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  color: var(--sl-color-gray-2);
+}
+
+.celari-annotations {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.55rem;
+}
+
+.celari-annotations li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  background: var(--celari-surface);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--sl-color-text);
+}
+
+.celari-ann-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: var(--sl-color-accent);
+  color: #12141a;
+  font-weight: 700;
+  font-size: 0.76rem;
+  font-family: var(--sl-font-mono);
+}
+
+/* Lightbox modal nativo con contención de scroll */
+dialog.celari-lightbox {
+  max-width: min(94vw, 1380px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 12px;
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-text);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  overflow: auto;
+}
+
+dialog.celari-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.celari-lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(12, 14, 18, 0.85);
+  backdrop-filter: blur(4px);
+}
+
+.celari-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.95rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+  background: var(--celari-surface);
+}
+
+.celari-lightbox-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.celari-lightbox-close {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--sl-color-hairline);
+  background: var(--sl-color-bg-nav);
+  color: var(--sl-color-white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.celari-lightbox-close:hover {
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
+}
+
+.celari-lightbox-body {
+  padding: 0.75rem;
+}
+
+.celari-lightbox-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+/* Reproductor de animaciones explicativas con Hyperframes */
+.celari-anim {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  background: var(--sl-color-bg-nav);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 10px;
+}
+
+.celari-anim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.celari-anim-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.celari-anim-badge {
+  display: inline-block;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--sl-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #12141a;
+  background: var(--sl-color-accent);
+}
+
+.celari-anim-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.celari-anim-duration {
+  font-family: var(--sl-font-mono);
+  font-size: 0.76rem;
+  color: var(--sl-color-gray-2);
+}
+
+.celari-anim-frame {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--sl-color-hairline);
+  background: #12141a;
+}
+
+.celari-anim-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* Soporte para modo de colores forzados (Windows High Contrast) */
+@media (forced-colors: active) {
+  .sidebar-content a[aria-current='page'] {
+    background-color: Highlight;
+    color: HighlightText;
+    outline: 2px solid Highlight;
+  }
+
+  .celari-kbd,
+  .celari-shot,
+  .celari-anim,
+  .celari-annotations li {
+    border-color: CanvasText;
+  }
+}
